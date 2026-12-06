@@ -30,7 +30,7 @@ export default function App() {
         <main className="rh-wrap">
           {tab === "calc" ? <EggCalculator /> : <PetWiki />}
         </main>
-        <footer className="rh-foot">Datos extraídos del archivo del juego · calculadora no oficial</footer>
+        <footer className="rh-foot">Suposiciones estimadas · calculadora no oficial</footer>
       </div>
   );
 }
