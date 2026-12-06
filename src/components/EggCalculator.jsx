@@ -1,7 +1,7 @@
 // EggCalculator.jsx — solo interfaz. Datos: gameData.js · cálculos: utils · texto: formatters.js
 import { useMemo, useState } from "react";
 import { EGGS, ECONOMY, LUCK_BOOSTS, PETS } from "../data/gameData.js";
-import { computeEggOdds, filterEggs, clampLuck, rarityRates, isEstimatedModel } from "../utils/eggProbabilities.js";
+import { computeEggOdds, filterEggs, clampLuck, eggRarityRates, isEstimatedModel } from "../utils/eggProbabilities.js";
 import { luckUpgradeTotal, petIncome, maxLuck } from "../utils/statFormulas.js";
 import {
     formatPercent, formatOneIn, formatDelta, formatMoney, formatMoneyPerSec,
@@ -22,7 +22,8 @@ export default function EggCalculator() {
     const cap = maxLuck(rebirth);
     const eggs = useMemo(() => filterEggs(query), [query]);
     const odds = useMemo(() => computeEggOdds(eggId, luck, boost), [eggId, luck, boost]);
-    const rates = useMemo(() => rarityRates(luck, boost), [luck, boost]);
+    // Tasas por rareza del huevo elegido: cambian al cambiar de huevo, de suerte o de boost
+    const rates = useMemo(() => eggRarityRates(eggId, luck, boost), [eggId, luck, boost]);
     const egg = odds.egg;
 
     const rows = useMemo(() => {
@@ -89,7 +90,7 @@ export default function EggCalculator() {
                 </div>
                 <dl className="rh-stats">
                     <div><dt>Costo de subir 1 → {luck}</dt><dd>{luck > 1 ? formatMoney(upgradeCost) : "—"}</dd></div>
-                    <div><dt>Tasas por rareza</dt>
+                    <div><dt>Tasas por rareza · {egg?.name}</dt>
                         <dd className="rh-rates">
                             {["COMMON", "RARE", "EPIC", "LEGENDARY", "SECRET"].map((r, i) => (
                                 <span key={r} style={{ color: `var(--rar-${r.toLowerCase()})` }}>{rarityLabel(r)[0]} {formatPercent(rates[i])}</span>

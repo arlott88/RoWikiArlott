@@ -1,36 +1,44 @@
+// App.jsx — marco de la app: barra con pestañas y las 3 secciones.
+// Colores: THEME (gameData.js) -> variables CSS vía themeToCssVars (formatters.js).
 import { useState } from "react";
-import EggCalculator from "./components/EggCalculator.jsx";
-import PetWiki from "./components/PetWiki.jsx";
 import { THEME } from "./data/gameData.js";
 import { themeToCssVars } from "./utils/formatters.js";
+import EggCalculator from "./components/EggCalculator.jsx";
+import PetWiki from "./components/PetWiki.jsx";
+import RebirthRequirements from "./components/RebirthRequirements.jsx";
 import "./styles/EggCalculator.css";
 
 const TABS = [
-  { id: "calc", label: "Calculadora de huevos" },
-  { id: "wiki", label: "Wiki de pets" },
+    { id: "calc", label: "Calculadora de huevos", View: EggCalculator },
+    { id: "wiki", label: "Wiki de pets", View: PetWiki },
+    { id: "rebirth", label: "Rebirths", View: RebirthRequirements },
 ];
 
 export default function App() {
-  const [tab, setTab] = useState("calc");
-  return (
-      <div className="rh-app" style={themeToCssVars(THEME)}>
-        <header className="rh-bar">
-          <div className="rh-wrap rh-nav">
-            <span className="rh-logo">RIDE & HATCH<b>.</b></span>
-            <nav className="rh-tabs" aria-label="Secciones">
-              {TABS.map((t) => (
-                  <button key={t.id} className={`rh-tab ${tab === t.id ? "on" : ""}`}
-                          aria-current={tab === t.id ? "page" : undefined} onClick={() => setTab(t.id)}>
-                    {t.label}
-                  </button>
-              ))}
-            </nav>
-          </div>
-        </header>
-        <main className="rh-wrap">
-          {tab === "calc" ? <EggCalculator /> : <PetWiki />}
-        </main>
-        <footer className="rh-foot">Suposiciones estimadas · calculadora no oficial</footer>
-      </div>
-  );
+    const [tab, setTab] = useState("calc");
+    const { View } = TABS.find((t) => t.id === tab);
+
+    return (
+        <div className="rh-app" style={themeToCssVars(THEME)}>
+            <header className="rh-bar">
+                <div className="rh-wrap rh-nav">
+                    <div className="rh-logo">Ride and <b>Hatch</b></div>
+                    <nav className="rh-tabs" role="tablist" aria-label="Secciones">
+                        {TABS.map((t) => (
+                            <button key={t.id} role="tab" aria-selected={tab === t.id}
+                                    className={`rh-tab ${tab === t.id ? "on" : ""}`} onClick={() => setTab(t.id)}>
+                                {t.label}
+                            </button>
+                        ))}
+                    </nav>
+                </div>
+            </header>
+
+            <main className="rh-wrap">
+                <View />
+            </main>
+
+            <footer className="rh-foot">Herramienta de fans · datos del archivo del juego</footer>
+        </div>
+    );
 }
