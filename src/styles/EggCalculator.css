@@ -1,0 +1,80 @@
+/* EggCalculator.css — estilos externos. Los colores vienen de THEME (gameData.js)
+   vía variables CSS (--oro, --fondo, ...). Los valores de abajo son solo respaldo. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; }
+.rh-app {
+    --fondo: #0b0a0c; --panel: #17151a; --panel2: #211e26; --oro: #d6b45a; --blanco: #f3eee2; --tenue: #a8a29a;
+    --marca: "Gochi Hand", cursive; --texto: "Outfit", system-ui, sans-serif;
+    background: var(--fondo); color: var(--blanco); font: 400 17px/1.6 var(--texto); min-height: 100vh;
+}
+.rh-wrap { max-width: 1120px; margin: auto; padding: 0 max(18px, env(safe-area-inset-left, 0px)); }
+.rh-bar { position: sticky; top: 0; z-index: 5; background: var(--fondo); border-bottom: 1px solid var(--panel); }
+.rh-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-block: 14px; }
+.rh-logo { font: 1.5rem var(--marca); } .rh-logo b { color: var(--oro); font-weight: 400; }
+.rh-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.rh-tab, .rh-chip, .rh-egg { font: inherit; color: inherit; cursor: pointer; }
+.rh-tab { background: none; border: 0; padding: 8px 16px; border-radius: 99px; }
+.rh-tab:hover { background: var(--panel); }
+.rh-tab.on { background: var(--oro); color: var(--fondo); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+
+.rh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding-block: 26px; }
+.rh-wide { grid-column: 1 / -1; }
+.rh-panel { background: var(--panel); border-radius: 18px; padding: 26px; min-width: 0; }
+.rh-panel h2 { font: 1.8rem var(--marca); margin: 0 0 14px; }
+.rh-panel h2::after { content: ""; display: block; width: 56px; height: 5px; border-radius: 9px; background: var(--oro); margin-top: 4px; }
+.rh-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.rh-meta { color: var(--tenue); font-size: .95rem; margin: 0 0 14px; }
+.rh-warn { grid-column: 1 / -1; margin: 0; padding: 12px 18px; border: 1px solid var(--oro); border-radius: 14px; background: var(--panel2); }
+code { background: var(--fondo); padding: 1px 6px; border-radius: 6px; font-size: .88em; }
+
+.rh-input { width: 100%; background: var(--fondo); color: var(--blanco); border: 1px solid var(--panel2); border-radius: 12px; padding: 10px 14px; font: inherit; }
+.rh-input:focus { border-color: var(--oro); }
+.rh-num { width: 96px; }
+.rh-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-block: 12px; }
+.rh-filters .rh-input { flex: 1 1 170px; width: auto; }
+.rh-label { display: grid; gap: 6px; margin-block: 12px; }
+input[type=range] { width: 100%; accent-color: var(--oro); }
+.rh-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.rh-chip { background: var(--fondo); border: 1px solid var(--oro); border-radius: 99px; padding: 6px 16px; font-size: .92rem; transition: transform .2s; }
+.rh-chip:hover { transform: translateY(-2px); }
+.rh-chip.on { background: var(--oro); color: var(--fondo); font-weight: 600; }
+
+.rh-eggs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-height: 320px; overflow: auto; }
+.rh-egg { width: 100%; text-align: left; background: var(--fondo); border: 2px solid transparent; border-radius: 14px; padding: 10px 14px; display: grid; }
+.rh-egg:hover { border-color: var(--panel2); }
+.rh-egg.on { border-color: var(--oro); }
+.rh-egg-name { font-weight: 600; } .rh-egg-sub { font-size: .8rem; color: var(--tenue); }
+.rh-empty { color: var(--tenue); }
+
+.rh-stats { display: grid; gap: 10px; margin: 14px 0 0; }
+.rh-stats div { background: var(--fondo); border-radius: 12px; padding: 10px 14px; }
+.rh-stats dt { color: var(--tenue); font-size: .85rem; } .rh-stats dd { margin: 0; font-weight: 600; }
+.rh-rates { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+.rh-scroll { overflow-x: auto; }
+.rh-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.rh-table th { text-align: left; color: var(--oro); font-weight: 600; padding: 8px 12px; border-bottom: 2px solid var(--oro); white-space: nowrap; }
+.rh-table td { padding: 10px 12px; border-bottom: 1px solid var(--panel2); white-space: nowrap; }
+.rh-table tr:hover td { background: var(--panel2); }
+.rh-pet { font-weight: 600; } .rh-strong { font-weight: 600; }
+.rh-badge { display: inline-block; padding: 2px 12px; border-radius: 99px; border: 1px solid var(--c); color: var(--c); font-size: .82rem; }
+.rh-bar-bg { display: block; width: 110px; height: 6px; background: var(--fondo); border-radius: 9px; margin-top: 4px; overflow: hidden; }
+.rh-bar-fill { display: block; height: 100%; border-radius: 9px; min-width: 2px; }
+.up { color: #7be39a; } .down { color: #ff8d8d; }
+.rh-foot { text-align: center; padding: 28px; font: 1.1rem var(--marca); color: var(--oro); }
+
+@media (max-width: 760px) { .rh-grid { grid-template-columns: 1fr; } .rh-panel { padding: 20px 16px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+
+/* Personaje guía (del portafolio) */
+.rh-guia { display: flex; align-items: center; gap: 18px; }
+.rh-mascota { flex: none; width: 96px; height: 96px; padding: 6px; border-radius: 50%; background: var(--oro); animation: rh-flotar 3s ease-in-out infinite; }
+.rh-dice { position: relative; min-width: 0; background: var(--blanco); color: var(--fondo); border-radius: 18px; padding: 14px 18px; line-height: 1.5; }
+.rh-dice p { margin: 0; }
+.rh-dice::before { content: ""; position: absolute; left: -10px; top: calc(50% - 10px); border-block: 10px solid transparent; border-right: 11px solid var(--blanco); }
+@keyframes rh-flotar { 50% { transform: translateY(-6px); } }
+@media (max-width: 480px) { .rh-mascota { width: 72px; height: 72px; } .rh-guia { gap: 14px; } }
+@media (prefers-reduced-motion: reduce) { .rh-mascota { animation: none; } }
