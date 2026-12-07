@@ -1,5 +1,5 @@
 // gameData.js — TODOS los datos de RIDE AND HATCH en un solo lugar.
-//   [EXACTO]   = sale tal cual del archivo del juego (.rbxlx del 2026-12-06 19:07).
+//   [EXACTO]   = sale tal cual del archivo del juego (.rbxlx actualizado).
 //   [ESTIMADO] = NO está en el archivo (vive en el servidor): reemplázalo.
 
 export const THEME = {
@@ -87,27 +87,14 @@ export const LUCK_BOOSTS = [
     { id: "Luck2", label: "Evento ×2", mult: 2 },
 ];
 
-// [ESTIMADO] Probabilidades por rareza (C, R, E, L, S). El juego las calcula en el
-// SERVIDOR. Solo SECRET = 0.8% en suerte 1 viene del dueño; las otras 4 son estimadas
-// (reescaladas para sumar 1). Para las reales: Admin > "Luck and Odds" > "View odds",
-// anota varios niveles y pégalos en MEASURED_RATES (se interpola entre ellos).
+// [ESTIMADO] Probabilidades por rareza (C, R, E, L, S).
 export const BASE_RATES = [0.59819, 0.24925, 0.10967, 0.03489, 0.008];
 export const LUCK_MODEL = {
     bonusPerLevel: [0, 0.10, 0.20, 0.35, 0.50],
 };
-// Formato: { 1: [0.6, 0.25, 0.11, 0.035, 0.005], 30: [ ... ], 170: [ ... ] }
 export const MEASURED_RATES = {};
 
 // [ESTIMADO] Probabilidad distinta por huevo según el dinero de sus pets.
-// Cada pet no-común se compara con el promedio de ingreso de su misma rareza en los 7 biomas:
-//   factor = (promedio de la rareza / ingreso del pet) ^ incomeExponent
-// Un pet más barato que el promedio sube su probabilidad; uno más caro la baja.
-// La diferencia la absorbe el pet COMÚN del huevo (los "otros" suben o bajan en sentido contrario).
-//   incomeExponent  : 0 = todos los huevos iguales · 0.3 = suave · 0.5 = medio · 1 = fuerte
-//   firstAdjustedRank: desde qué rank se ajusta (2 = todos menos el común)
-//   minLowShare     : porcentaje mínimo que siempre conserva el común (0.02 = 2%)
-//   overrides       : probabilidades reales por huevo cuando las midas, como factores por rank
-//                     [común, raro, épico, legendario, secreto]. Ej: { AncientRuinsEgg: [1, 0.8, 0.7, 0.6, 0.5] }
 export const EGG_ODDS = {
     incomeExponent: 0.3,
     firstAdjustedRank: 2,
@@ -141,7 +128,7 @@ const BIOME_ROWS = [
         pets: [["Raccoon", "raccon", 40], ["Deer", "deer", 46], ["Brown Bear", "brownbear", 51], ["Boar", "boar", 60], ["Golem", "golem", 65]] },
 ];
 
-// [EXACTO] Huevos "Stock": 1 pet fijo por huevo
+// [EXACTO] Huevos "Stock" originales (sin los huevos nuevos)
 const STOCK_ROWS = [
     { key: "Capybara", name: "Capybara", egg: "StockCapybaraEgg", eggName: "Capybara Egg", price: 350000, speed: 37, base: 240, incubMin: 20 },
     { key: "Alpaca", name: "Alpaca", egg: "StockAlpacaEgg", eggName: "Alpaca Egg", price: 2400000, speed: 44, base: 720, incubMin: 45 },
@@ -151,9 +138,8 @@ const STOCK_ROWS = [
 ];
 
 export const PETS = {};
-// ALL_EGGS guarda TODOS los huevos (datos exactos). EGGS (más abajo) es la lista que usa la calculadora.
 export const ALL_EGGS = [];
-const BIOME_PET_IDS = []; // ids de pets por bioma (mismo orden que BIOME_ROWS, rank 1..5)
+const BIOME_PET_IDS = [];
 
 BIOME_ROWS.forEach((b, bi) => {
     const petIds = b.pets.map(([name, model, speed], i) => {
@@ -184,7 +170,17 @@ STOCK_ROWS.forEach((s, i) => {
     });
 });
 
-// [EXACTO] Pets exclusivos
+// [EXACTO] Nuevos pets de Stock (sin añadir sus huevos)
+PETS["Stock_SnowOwl"] = {
+    id: "Stock_SnowOwl", name: "Snow Owl", model: "SnowOwl", biome: "Stock", biomeName: "Stock",
+    egg: null, rank: 3, rarity: "EPIC", speed: 56, base: 2900, group: "stock",
+};
+PETS["Stock_Griffin"] = {
+    id: "Stock_Griffin", name: "Griffin", model: "Griffin", biome: "Stock", biomeName: "Stock",
+    egg: null, rank: 4, rarity: "LEGENDARY", speed: 68, base: 7200, group: "stock",
+};
+
+// [EXACTO] Pets exclusivos (existentes + nuevos)
 const ancientRaccoon = PETS["Ancient_COMMON_Raccoon"];
 const desertAnubis = PETS["Desert_SECRET_Anubis"];
 PETS["Fusion_AscendedAnubis"] = {
@@ -197,13 +193,54 @@ PETS["Community_BabyRaccoon"] = {
     egg: null, rank: 1, rarity: "COMMON", speed: ancientRaccoon.speed,
     base: ancientRaccoon.base, group: "exclusive", acquisition: "Comunidad",
 };
-// [EXACTO] Ancient Triton: pet de fusión (ritual "Tidevault Fusion" en Mystic Lake con 2 jugadores,
-// cada uno con un Hydra SECRET). Su huevo usa el tiempo de los huevos de fusión (36000 s = 600 min).
 PETS["Fusion_AncientTriton"] = {
     id: "Fusion_AncientTriton", name: "Ancient Triton", model: "AncientTriton", biome: "Lake", biomeName: "Fusión",
     egg: "AncientTritonEgg", rank: 5, rarity: "SECRET", speed: 84,
     base: 8200, group: "exclusive", acquisition: "Fusión",
 };
+PETS["Fusion_Alicorn"] = {
+    id: "Fusion_Alicorn", name: "Alicorn", model: "Alicorn", biome: "Fantasy", biomeName: "Fusión",
+    egg: "AlicornEgg", rank: 5, rarity: "SECRET", speed: 98,
+    base: 15000, group: "exclusive", acquisition: "Fusión",
+};
+PETS["Exclusive_SnowFox"] = {
+    id: "Exclusive_SnowFox", name: "Snow Fox", model: "SnowFox", biome: "Exclusive", biomeName: "Exclusivo",
+    egg: null, rank: 1, rarity: "COMMON", speed: 42,
+    base: 260, group: "exclusive", acquisition: "Exclusivo",
+};
+PETS["Exclusive_GoldenGoose"] = {
+    id: "Exclusive_GoldenGoose", name: "Golden Goose", model: "GoldenGoose", biome: "Exclusive", biomeName: "Exclusivo",
+    egg: null, rank: 3, rarity: "EPIC", speed: 55,
+    base: 2500, group: "exclusive", acquisition: "Exclusivo",
+};
+PETS["Exclusive_NianBeast"] = {
+    id: "Exclusive_NianBeast", name: "Nian Beast", model: "NianBeast", biome: "Exclusive", biomeName: "Exclusivo",
+    egg: null, rank: 4, rarity: "LEGENDARY", speed: 64,
+    base: 4800, group: "exclusive", acquisition: "Exclusivo",
+};
+PETS["Exclusive_Pegasus"] = {
+    id: "Exclusive_Pegasus", name: "Pegasus", model: "Pegasus", biome: "Exclusive", biomeName: "Exclusivo",
+    egg: null, rank: 5, rarity: "SECRET", speed: 92,
+    base: 9500, group: "exclusive", acquisition: "Exclusivo",
+};
+
+// [EXACTO] Pets de Evento / Navidad (sin añadir el huevo)
+const CHRISTMAS_PETS = [
+    ["Gingerbread", "Gingerbread", 40, 400],
+    ["Snowman", "Snowman", 46, 1100],
+    ["Reindeer", "Reindeer", 55, 3100],
+    ["Yule Dragon", "YuleDragon", 66, 5800],
+    ["Krampus", "Krampus", 85, 10500],
+];
+CHRISTMAS_PETS.forEach(([name, model, speed, base], i) => {
+    const id = `Christmas_${RARITIES[i]}_${name.replace(/ /g, "")}`;
+    PETS[id] = {
+        id, name, model, biome: "Christmas", biomeName: "Navidad", egg: null,
+        rank: i + 1, rarity: RARITIES[i], speed, base, group: "exclusive", acquisition: "Evento",
+    };
+});
+
+// [EXACTO] Huevos de fusión (incluyendo el nuevo AlicornEgg)
 ALL_EGGS.push({
     id: "AnubisEgg", name: "Anubis Egg", group: "fusion", biome: "Fusión",
     incubationMinutes: 600, pets: ["Fusion_AscendedAnubis"], hatchModel: "single",
@@ -212,9 +249,12 @@ ALL_EGGS.push({
     id: "AncientTritonEgg", name: "Ancient Triton Egg", group: "fusion", biome: "Fusión",
     incubationMinutes: 600, pets: ["Fusion_AncientTriton"], hatchModel: "single",
 });
+ALL_EGGS.push({
+    id: "AlicornEgg", name: "Alicorn Egg", group: "fusion", biome: "Fusión",
+    incubationMinutes: 600, pets: ["Fusion_Alicorn"], hatchModel: "single",
+});
 
 // [EXACTO] tiempo y cupo de los huevos especiales. El contenido lo decide el servidor.
-// [PENDIENTE] pets: [] → agrega los ids de PETS que contienen cuando los sepas.
 ALL_EGGS.push({
     id: "MYSTERYEgg", name: "Mystery Egg", group: "special", biome: "Especial",
     incubationMinutes: 90, perHalfDay: 11, pets: [], hatchModel: "unknown",
@@ -224,7 +264,6 @@ ALL_EGGS.push({
     incubationMinutes: 480, perHalfDay: 5, pets: [], hatchModel: "unknown",
 });
 
-// Huevos que muestra la calculadora: solo los de bioma (los demás dan 100% o su contenido lo decide el servidor).
 export const EGGS = ALL_EGGS.filter((e) => e.group === "biome");
 
 export const EGG_GROUPS = [
@@ -236,10 +275,6 @@ export const EGG_GROUPS = [
 ];
 
 // [EXACTO] Requisitos por rebirth (PetsvalosEconomyConfig.Rebirths).
-// Para hacer el rebirth N hay que cumplir DOS cosas: pagar el costo en dinero y tener
-// 1 pet de cada uno de los 7 biomas. Cada fila indica el rank (1=COMMON ... 5=SECRET)
-// del pet exigido en cada bioma, en el orden de BIOME_ROWS:
-// Desert, Lake, Fantasy, Sakura, Lava, Frost, Ancient.
 const REBIRTH_NEED_RANKS = [
     [1, 1, 1, 1, 1, 1, 1], // Rebirth 1
     [2, 2, 2, 2, 1, 1, 1], // Rebirth 2
@@ -250,8 +285,6 @@ const REBIRTH_NEED_RANKS = [
     [5, 3, 4, 3, 5, 3, 3], // Rebirth 7
 ];
 
-// number = rebirth que se obtiene (pasa de number-1 a number).
-// Los multiplicadores, capacidad y suerte máx. son los que tendrás DESPUÉS de hacerlo.
 export const REBIRTHS = REBIRTH_NEED_RANKS.map((ranks, i) => {
     const needs = ranks.map((rank, bi) => ({
         biomeId: BIOME_ROWS[bi].id,
