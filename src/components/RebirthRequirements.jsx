@@ -25,117 +25,113 @@ export default function RebirthRequirements() {
     const clearAll = () => setOwned({});
 
     return (
-        <div className="rh-grid">
+        <>
             <Mascota texto="Aquí ves qué pets y cuánto dinero necesitas para cada rebirth." />
 
-            {/* 1 · Elegir rebirth */}
-            <section className="rh-panel rh-wide" aria-labelledby="h-rb-pick">
-                <h2 id="h-rb-pick">Requisitos por rebirth</h2>
-                <p className="rh-meta">
-                    Para cada rebirth necesitas <b>dinero</b> y tener <b>1 pet de cada uno de los 7 biomas</b> (la rareza que se pide sube con cada rebirth).
-                    El número es el rebirth que consigues: el 1 es el primero y el 7 es el máximo.
-                </p>
-                <div className="rh-chips" role="group" aria-label="Elegir rebirth">
-                    {REBIRTHS.map((r) => (
-                        <button key={r.number} className={`rh-chip ${selected === r.number ? "on" : ""}`} onClick={() => setSelected(r.number)}>
-                            Rebirth {r.number}
-                        </button>
-                    ))}
-                </div>
-            </section>
-
-            {/* 2 · Detalle del rebirth elegido */}
-            <section className="rh-panel" aria-labelledby="h-rb-cost">
-                <h2 id="h-rb-cost">Rebirth {rb.number}</h2>
-                <p className="rh-meta">Pasas del rebirth {rb.number - 1} al {rb.number}.</p>
-                <dl className="rh-stats">
-                    <div><dt>Costo</dt><dd>{formatMoney(rb.cost)}</dd></div>
-                    <div><dt>Multiplicador de ingresos</dt><dd>{formatMultiplier(rb.multiplierBefore)} → {formatMultiplier(rb.multiplierAfter)}</dd></div>
-                    <div><dt>Capacidad de pets en la parcela</dt><dd>{rb.capacityAfter}</dd></div>
-                    <div><dt>Suerte máxima</dt><dd>{rb.luckCapAfter}</dd></div>
-                </dl>
-                <label className="rh-label">Tu dinero actual (opcional)
-                    <input className="rh-input" type="number" min={0} inputMode="numeric" placeholder="Ej: 430000000"
-                           value={money} onChange={(e) => setMoney(e.target.value)} aria-label="Dinero actual" />
-                </label>
-                <dl className="rh-stats">
-                    <div><dt>Dinero que te falta</dt><dd>{money === "" ? "—" : missingMoney > 0 ? formatMoney(missingMoney) : "Ya lo tienes ✓"}</dd></div>
-                    <div><dt>Pets que te faltan</dt><dd>{missingPets > 0 ? `${missingPets} de ${rb.needs.length}` : "Los tienes todos ✓"}</dd></div>
-                </dl>
-                <p className="rh-meta" role="status" style={{ marginTop: 14 }}>
-                    {ready ? "¡Cumples todo para este rebirth!" : "Marca los pets que ya tienes para ver cuánto te falta."}
-                </p>
-            </section>
-
-            {/* 3 · Pets requeridos */}
-            <section className="rh-panel" aria-labelledby="h-rb-pets">
-                <div className="rh-head">
-                    <h2 id="h-rb-pets">Pets requeridos · {haveCount}/{rb.needs.length}</h2>
-                    <div className="rh-chips" role="group" aria-label="Acciones">
-                        <button className="rh-chip" onClick={markAll}>Marcar todos</button>
-                        <button className="rh-chip" onClick={clearAll}>Limpiar</button>
+            <div className="rh-main">
+                {/* Un solo panel: rebirth elegido + requisitos + pets */}
+                <section className="rh-panel" aria-labelledby="h-rb-cost">
+                    <div className="rh-head">
+                        <h2 id="h-rb-cost">Rebirth {rb.number}</h2>
+                        <p className="rh-meta">Pasas del rebirth {rb.number - 1} al {rb.number}.</p>
+                        <select className="rh-input rh-auto rh-gold-box" value={selected} onChange={(e) => setSelected(Number(e.target.value))} aria-label="Elegir rebirth">
+                            {REBIRTHS.map((r) => <option key={r.number} value={r.number}>Rebirth {r.number}</option>)}
+                        </select>
                     </div>
-                </div>
-                <span className="rh-bar-bg" style={{ width: "100%", height: 8, marginBottom: 12 }} aria-hidden="true">
-                    <span className="rh-bar-fill" style={{ width: `${(haveCount / rb.needs.length) * 100}%`, background: "var(--oro)" }} />
-                </span>
-                <div className="rh-scroll">
-                    <table className="rh-table">
-                        <thead><tr><th>Lo tengo</th><th>Bioma</th><th>Pet</th><th>Rareza</th><th>Ingreso base</th></tr></thead>
-                        <tbody>
-                        {rb.needs.map((n) => {
-                            const pet = PETS[n.petId];
-                            return (
-                                <tr key={n.petId}>
-                                    <td>
-                                        <input type="checkbox" checked={!!owned[n.petId]} onChange={() => toggle(n.petId)}
-                                               aria-label={`Tengo ${pet.name}`} style={{ accentColor: "var(--oro)", width: 18, height: 18 }} />
-                                    </td>
-                                    <td>{n.biomeName}</td>
-                                    <td className="rh-pet">{pet.name}</td>
-                                    <td><span className="rh-badge" style={{ "--c": `var(--rar-${pet.rarity.toLowerCase()})` }}>{rarityLabel(pet.rarity)}</span></td>
-                                    <td>{formatMoneyPerSec(petIncome(pet))}</td>
-                                </tr>
-                            );
-                        })}
-                        </tbody>
-                    </table>
-                </div>
-                <p className="rh-meta" style={{ marginTop: 12 }}>Ingreso base = tamaño ×1, año 1, sin rebirth.</p>
-            </section>
+                    <dl className="rh-stats rh-stats-row">
+                        <div className="rh-gold-box"><dt>Costo</dt><dd style={{ color: "var(--oro)" }}>{formatMoney(rb.cost)}</dd></div>
+                        <div><dt>Multiplicador de ingresos</dt><dd>{formatMultiplier(rb.multiplierBefore)} → {formatMultiplier(rb.multiplierAfter)}</dd></div>
+                        <div><dt>Capacidad de pets en la parcela</dt><dd>{rb.capacityAfter}</dd></div>
+                        <div><dt>Suerte máxima</dt><dd>{rb.luckCapAfter}</dd></div>
+                    </dl>
+                    <div className="rh-money">
+                        <label className="rh-label">Tu dinero actual (opcional)
+                            <input className="rh-input" type="number" min={0} inputMode="numeric" placeholder="Ej: 430000000"
+                                   value={money} onChange={(e) => setMoney(e.target.value)} aria-label="Dinero actual" />
+                        </label>
+                        <dl className="rh-stats rh-stats-row">
+                            <div className="rh-gold-box"><dt>Dinero que te falta</dt><dd>{money === "" ? "—" : missingMoney > 0 ? formatMoney(missingMoney) : "Ya lo tienes ✓"}</dd></div>
+                            <div className="rh-gold-box"><dt>Pets que te faltan</dt><dd>{missingPets > 0 ? `${missingPets} de ${rb.needs.length}` : "Los tienes todos ✓"}</dd></div>
+                        </dl>
+                    </div>
+                    <p className="rh-meta rh-status rh-gold-pill" role="status">
+                        {ready ? "¡Cumples todo para este rebirth!" : "Marca los pets que ya tienes para ver cuánto te falta."}
+                    </p>
 
-            {/* 4 · Resumen de los 7 rebirths */}
-            <section className="rh-panel rh-wide" aria-labelledby="h-rb-all">
-                <h2 id="h-rb-all">Todos los rebirths</h2>
-                <div className="rh-scroll">
-                    <table className="rh-table">
-                        <thead><tr>
-                            <th>Rebirth</th><th>Costo</th><th>Ingresos</th><th>Capacidad</th><th>Suerte máx.</th><th>Pets exigidos (por rareza)</th>
-                        </tr></thead>
-                        <tbody>
-                        {REBIRTHS.map((r) => (
-                            <tr key={r.number} onClick={() => setSelected(r.number)} style={{ cursor: "pointer" }}>
-                                <td className="rh-pet">{r.number === selected ? `▶ ${r.number}` : r.number}</td>
-                                <td className="rh-strong">{formatMoney(r.cost)}</td>
-                                <td>{formatMultiplier(r.multiplierBefore)} → {formatMultiplier(r.multiplierAfter)}</td>
-                                <td>{r.capacityAfter}</td>
-                                <td>{r.luckCapAfter}</td>
-                                <td>
-                                    {Object.entries(r.rarityCount)
-                                        .sort(([a], [b]) => RARITIES.indexOf(b) - RARITIES.indexOf(a))
-                                        .map(([rar, n]) => (
-                                            <span key={rar} className="rh-badge" style={{ "--c": `var(--rar-${rar.toLowerCase()})`, marginRight: 6 }}>
-                                                {n} {rarityLabel(rar)}
-                                            </span>
-                                        ))}
-                                </td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                </div>
-                <p className="rh-meta" style={{ marginTop: 12 }}>Toca una fila para ver sus requisitos arriba.</p>
-            </section>
-        </div>
+                    {/* Pets requeridos */}
+                    <div className="rh-head">
+                        <h2 id="h-rb-pets">Pets requeridos · {haveCount}/{rb.needs.length}</h2>
+                        <div className="rh-chips" role="group" aria-label="Acciones">
+                            <button className="rh-chip" onClick={markAll}>Marcar todos</button>
+                            <button className="rh-chip" onClick={clearAll}>Limpiar</button>
+                        </div>
+                    </div>
+                    <span className="rh-bar-bg" style={{ width: "100%", height: 8, marginBottom: 8 }} aria-hidden="true">
+                        <span className="rh-bar-fill" style={{ width: `${(haveCount / rb.needs.length) * 100}%`, background: "var(--oro)" }} />
+                    </span>
+                    <div className="rh-scroll">
+                        <table className="rh-table">
+                            <thead><tr><th>Lo tengo</th><th>Bioma</th><th>Pet</th><th>Rareza</th><th>Ingreso base</th></tr></thead>
+                            <tbody>
+                            {rb.needs.map((n) => {
+                                const pet = PETS[n.petId];
+                                return (
+                                    <tr key={n.petId}>
+                                        <td>
+                                            <input type="checkbox" checked={!!owned[n.petId]} onChange={() => toggle(n.petId)}
+                                                   aria-label={`Tengo ${pet.name}`} style={{ accentColor: "var(--oro)", width: 18, height: 18 }} />
+                                        </td>
+                                        <td>{n.biomeName}</td>
+                                        <td className="rh-pet">{pet.name}</td>
+                                        <td><span className="rh-badge" style={{ "--c": `var(--rar-${pet.rarity.toLowerCase()})` }}>{rarityLabel(pet.rarity)}</span></td>
+                                        <td>{formatMoneyPerSec(petIncome(pet))}</td>
+                                    </tr>
+                                );
+                            })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Comparativa de los 7 rebirths + explicación (secundario, plegado) */}
+                    <details className="rh-more">
+                        <summary>Todos los rebirths y cómo funcionan</summary>
+                        <div className="rh-more-body">
+                            <p className="rh-meta">
+                                Para cada rebirth necesitas <b>dinero</b> y tener <b>1 pet de cada uno de los 7 biomas</b> (la rareza que se pide sube con cada rebirth).
+                                El número es el rebirth que consigues: el 1 es el primero y el 7 es el máximo. Ingreso base = tamaño ×1, año 1, sin rebirth.
+                            </p>
+                            <div className="rh-scroll">
+                                <table className="rh-table">
+                                    <thead><tr>
+                                        <th>Rebirth</th><th>Costo</th><th>Ingresos</th><th>Capacidad</th><th>Suerte máx.</th><th>Pets exigidos (por rareza)</th>
+                                    </tr></thead>
+                                    <tbody>
+                                    {REBIRTHS.map((r) => (
+                                        <tr key={r.number} onClick={() => setSelected(r.number)} style={{ cursor: "pointer" }}>
+                                            <td className="rh-pet">{r.number === selected ? `▶ ${r.number}` : r.number}</td>
+                                            <td className="rh-strong">{formatMoney(r.cost)}</td>
+                                            <td>{formatMultiplier(r.multiplierBefore)} → {formatMultiplier(r.multiplierAfter)}</td>
+                                            <td>{r.capacityAfter}</td>
+                                            <td>{r.luckCapAfter}</td>
+                                            <td>
+                                                {Object.entries(r.rarityCount)
+                                                    .sort(([a], [b]) => RARITIES.indexOf(b) - RARITIES.indexOf(a))
+                                                    .map(([rar, n]) => (
+                                                        <span key={rar} className="rh-badge" style={{ "--c": `var(--rar-${rar.toLowerCase()})`, marginRight: 6 }}>
+                                                            {n} {rarityLabel(rar)}
+                                                        </span>
+                                                    ))}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p className="rh-meta" style={{ marginTop: 10 }}>Toca una fila para ver sus requisitos arriba.</p>
+                        </div>
+                    </details>
+                </section>
+            </div>
+        </>
     );
 }

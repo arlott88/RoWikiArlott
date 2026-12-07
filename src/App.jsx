@@ -9,13 +9,13 @@ import RebirthRequirements from "./components/RebirthRequirements.jsx";
 import "./styles/EggCalculator.css";
 
 const TABS = [
-    { id: "calc", label: "Calculadora de huevos", View: EggCalculator },
     { id: "wiki", label: "Wiki de pets", View: PetWiki },
+    { id: "calc", label: "Calculadora de huevos", View: EggCalculator },
     { id: "rebirth", label: "Rebirths", View: RebirthRequirements },
 ];
 
 export default function App() {
-    const [tab, setTab] = useState("calc");
+    const [tab, setTab] = useState("wiki");
     const { View } = TABS.find((t) => t.id === tab);
 
     return (
