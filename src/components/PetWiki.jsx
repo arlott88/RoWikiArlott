@@ -1,8 +1,8 @@
 // PetWiki.jsx — todos los pets y cuánto dinero dan en estado base (tamaño ×1, año 1).
 import { useMemo, useState } from "react";
 import { RARITIES, ECONOMY, SIZE_BANDS } from "../data/gameData.js";
-import { allPets, petIncome, petSalePrice } from "../utils/statFormulas.js";
-import { formatMoney, formatMoneyPerSec, rarityLabel, formatPercent } from "../utils/formatters.js";
+import { allPets, petIncome } from "../utils/statFormulas.js";
+import { formatMoneyPerSec, rarityLabel, formatPercent } from "../utils/formatters.js";
 import "../styles/EggCalculator.css";
 import Mascota from "./Mascota.jsx";
 
@@ -26,8 +26,6 @@ export default function PetWiki() {
             && (origin === "all" || p.biomeName === origin)
             && p.name.toLowerCase().includes(q.trim().toLowerCase()))
         .sort(SORTS[sort]), [pets, q, rarity, origin, sort]);
-
-    const minS = SIZE_BANDS[0].min, maxS = SIZE_BANDS[SIZE_BANDS.length - 1].max;
 
     return (
         <>
@@ -59,7 +57,7 @@ export default function PetWiki() {
                         <table className="rh-table rh-sticky">
                             <thead><tr>
                                 <th>Pet</th><th>Rareza</th><th>Origen</th><th>Huevo</th>
-                                <th>Dinero base</th><th>Tamaño {minS}×</th><th>Tamaño {maxS}×</th><th>Año 100 (×1)</th><th>Venta base</th><th>Velocidad</th>
+                                <th>Dinero base</th><th>Año 100 (×1)</th><th>Velocidad</th>
                             </tr></thead>
                             <tbody>
                             {shown.map((p) => (
@@ -69,10 +67,7 @@ export default function PetWiki() {
                                     <td>{p.biomeName}</td>
                                     <td>{p.egg ? p.egg.replace(/Egg$/, " Egg") : p.acquisition}</td>
                                     <td><span className="rh-gold-pill">{formatMoneyPerSec(p.base)}</span></td>
-                                    <td>{formatMoneyPerSec(petIncome(p, minS, 1))}</td>
-                                    <td>{formatMoneyPerSec(petIncome(p, maxS, 1))}</td>
                                     <td>{formatMoneyPerSec(petIncome(p, 1, ECONOMY.maxPetYears))}</td>
-                                    <td>{formatMoney(petSalePrice(p))}</td>
                                     <td>{p.speed}</td>
                                 </tr>
                             ))}

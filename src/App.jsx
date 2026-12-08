@@ -1,15 +1,17 @@
-// App.jsx — marco de la app: barra con pestañas y las 3 secciones.
+// App.jsx — marco de la app: barra con pestañas y las 4 secciones.
 // Colores: THEME (gameData.js) -> variables CSS vía themeToCssVars (formatters.js).
 import { useState } from "react";
 import { THEME } from "./data/gameData.js";
 import { themeToCssVars } from "./utils/formatters.js";
 import EggCalculator from "./components/EggCalculator.jsx";
 import PetWiki from "./components/PetWiki.jsx";
+import PetComparator from "./components/PetComparator.jsx";
 import RebirthRequirements from "./components/RebirthRequirements.jsx";
 import "./styles/EggCalculator.css";
 
 const TABS = [
     { id: "wiki", label: "Wiki de pets", View: PetWiki },
+    { id: "compare", label: "Comparador de pets", View: PetComparator },
     { id: "calc", label: "Calculadora de huevos", View: EggCalculator },
     { id: "rebirth", label: "Rebirths", View: RebirthRequirements },
 ];
