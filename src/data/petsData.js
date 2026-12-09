@@ -133,6 +133,28 @@ ALL_EGGS.push({
     incubationMinutes: 600, pets: ["Fusion_Alicorn"], hatchModel: "single",
 });
 
+// [EXACTO] Nine-Tailed Fox (Kurama): fusión que parte del Kitsune SECRET del bioma Sakura.
+// Del archivo: model/movement "KyubiSakura", velocidad 77, base 10200 $/s, huevo "NineTailedFoxEgg", exclusivo.
+PETS["Fusion_NineTailedFox"] = {
+    id: "Fusion_NineTailedFox", name: "Nine-Tailed Fox", model: "KyubiSakura", biome: "Sakura", biomeName: "Fusión",
+    egg: "NineTailedFoxEgg", rank: 5, rarity: "SECRET", speed: 77,
+    base: 10200, group: "exclusive", acquisition: "Fusión",
+};
+
+// [EXACTO] Dragon: fusión que parte del Phoenix SECRET del bioma Lava.
+// Del archivo: model/movement "EmberthornDrake", velocidad 76.5, base 11200 $/s, huevo "DragonEgg", exclusivo.
+// OJO: en el código del juego está desactivado salvo en Studio o con el atributo EnableDragonFusion,
+// así que puede que aún no se pueda conseguir en el juego público.
+PETS["Fusion_Dragon"] = {
+    id: "Fusion_Dragon", name: "Dragon", model: "EmberthornDrake", biome: "Lava", biomeName: "Fusión",
+    egg: "DragonEgg", rank: 5, rarity: "SECRET", speed: 76.5,
+    base: 11200, group: "exclusive", acquisition: "Fusión",
+};
+
+
+
+
+
 // [EXACTO] tiempo y cupo de los huevos especiales. El contenido lo decide el servidor.
 // [PENDIENTE] pets: [] → agrega los ids de PETS que contienen cuando los sepas.
 ALL_EGGS.push({
