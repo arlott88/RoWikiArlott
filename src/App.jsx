@@ -1,6 +1,7 @@
 // App.jsx — marco de la app: barra con pestañas y las 4 secciones.
 // Colores: THEME (gameData.js) -> variables CSS vía themeToCssVars (formatters.js).
 import { useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import { THEME } from "./data/gameData.js";
 import { themeToCssVars } from "./utils/formatters.js";
 import EggCalculator from "./components/EggCalculator.jsx";
@@ -41,6 +42,7 @@ export default function App() {
             </main>
 
             <footer className="rh-foot">Herramienta de fans · datos del archivo del juego</footer>
+            <Analytics />
         </div>
     );
 }

@@ -116,23 +116,6 @@ PETS["Fusion_Alicorn"] = {
     base: 8200, group: "exclusive", acquisition: "Fusión",
 };
 
-// ─────────────────────────────────────────────────────────────
-// Huevos de fusión y especiales
-// ─────────────────────────────────────────────────────────────
-ALL_EGGS.push({
-    id: "AnubisEgg", name: "Anubis Egg", group: "fusion", biome: "Fusión",
-    incubationMinutes: 600, pets: ["Fusion_AscendedAnubis"], hatchModel: "single",
-});
-ALL_EGGS.push({
-    id: "AncientTritonEgg", name: "Ancient Triton Egg", group: "fusion", biome: "Fusión",
-    incubationMinutes: 600, pets: ["Fusion_AncientTriton"], hatchModel: "single",
-});
-// [ESTIMADO] incubationMinutes: 600 es el tiempo de los otros huevos de fusión; no verifiqué el del AlicornEgg.
-ALL_EGGS.push({
-    id: "AlicornEgg", name: "Alicorn Egg", group: "fusion", biome: "Fusión",
-    incubationMinutes: 600, pets: ["Fusion_Alicorn"], hatchModel: "single",
-});
-
 // [EXACTO] Nine-Tailed Fox (Kurama): fusión que parte del Kitsune SECRET del bioma Sakura.
 // Del archivo: model/movement "KyubiSakura", velocidad 77, base 10200 $/s, huevo "NineTailedFoxEgg", exclusivo.
 PETS["Fusion_NineTailedFox"] = {
@@ -151,9 +134,32 @@ PETS["Fusion_Dragon"] = {
     base: 11200, group: "exclusive", acquisition: "Fusión",
 };
 
+// [EXACTO] Wendigo: fusión que parte del Yeti SECRET del bioma Frost.
+// Ritual: 2 jugadores, cada uno sujeta su Yeti SECRET en un altar; cada Yeti se convierte en huevo.
+// Del archivo: model/movement "Wendigo", velocidad 80, base 12200 $/s, huevo "WendigoEgg", exclusivo.
+PETS["Fusion_Wendigo"] = {
+    id: "Fusion_Wendigo", name: "Wendigo", model: "Wendigo", biome: "Frost", biomeName: "Fusión",
+    egg: "WendigoEgg", rank: 5, rarity: "SECRET", speed: 80,
+    base: 12200, group: "exclusive", acquisition: "Fusión",
+};
 
-
-
+// ─────────────────────────────────────────────────────────────
+// Huevos de fusión y especiales
+// ─────────────────────────────────────────────────────────────
+// [EXACTO] Todos los huevos de fusión incuban 36000 s = 600 min.
+[
+    ["AnubisEgg", "Anubis Egg", "Fusion_AscendedAnubis"],
+    ["AncientTritonEgg", "Ancient Triton Egg", "Fusion_AncientTriton"],
+    ["AlicornEgg", "Alicorn Egg", "Fusion_Alicorn"],
+    ["NineTailedFoxEgg", "Nine-Tailed Fox Egg", "Fusion_NineTailedFox"],
+    ["DragonEgg", "Dragon Egg", "Fusion_Dragon"],
+    ["WendigoEgg", "Wendigo Egg", "Fusion_Wendigo"],
+].forEach(([id, name, petId]) => {
+    ALL_EGGS.push({
+        id, name, group: "fusion", biome: "Fusión",
+        incubationMinutes: 600, pets: [petId], hatchModel: "single",
+    });
+});
 
 // [EXACTO] tiempo y cupo de los huevos especiales. El contenido lo decide el servidor.
 // [PENDIENTE] pets: [] → agrega los ids de PETS que contienen cuando los sepas.
