@@ -203,3 +203,15 @@ export const LUNAR_CHANCE = 0.002;
 
 // [ESTIMADO] Puntos extra para el secreto en los huevos de zona (0.002 = 0.2%).
 export const SECRET_BONUS = 0.002;
+
+// [EXACTO] Mutaciones del juego. Por ahora solo existe Primordial.
+export const MUTATIONS = [
+    {
+        id: "Primordial",
+        name: "Primordial",
+        multiplier: ECONOMY.primordialMultiplier,
+        item: "Primordial Stone",
+        chance: LUNAR.primordialSuccess,
+        price: LUNAR.primordialPrice,
+    },
+];

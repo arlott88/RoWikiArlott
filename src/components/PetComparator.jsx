@@ -1,9 +1,9 @@
 // PetComparator.jsx — compara dos pets. En cada tarjeta eliges el pet con un buscador,
-// escribes su tamaño (peso), su edad (año) y eliges su rebirth; se calcula el dinero por segundo.
+// escribes su tamaño (peso), su edad (año) y eliges su mutación y rebirth; se calcula el dinero por segundo.
 // Entre las dos tarjetas aparece una tarjeta con el ganador.
 // Datos: gameData.js · cálculos: statFormulas.js · texto: formatters.js
 import { useMemo, useState } from "react";
-import { PETS, ECONOMY, SIZE_BANDS } from "../data/gameData.js";
+import { PETS, ECONOMY, SIZE_BANDS, MUTATIONS } from "../data/gameData.js";
 import { allPets, petIncome, sizeMultiplier, ageMultiplier, rebirthMultiplier, sizeName } from "../utils/statFormulas.js";
 import { formatMoney, formatMoneyPerSec, formatMultiplier, formatDelta, rarityLabel } from "../utils/formatters.js";
 import Mascota from "./Mascota.jsx";
@@ -15,6 +15,7 @@ const MAX_YEARS = ECONOMY.maxPetYears;                   // 100
 
 const badgeColor = (p) => `var(--rar-${p.group === "exclusive" ? "exclusive" : p.rarity.toLowerCase()})`;
 const rarityText = (p) => (p.group === "exclusive" ? "Exclusivo" : rarityLabel(p.rarity));
+const findMutation = (id) => MUTATIONS.find((m) => m.id === id);
 
 // Disposición: tarjeta A · tarjeta del ganador · tarjeta B (en pantallas angostas se apilan)
 const LAYOUT_CSS = `
@@ -56,14 +57,17 @@ function calcSlot(slot) {
     const years = parseYears(slot.years);
     if (!pet || !size || !years) return null;
     const rebirthMult = rebirthMultiplier(slot.rebirth);
+    const mutation = findMutation(slot.mutation);
     return {
         pet, size: size.value, years: years.value, rebirth: slot.rebirth, rebirthMult,
+        mutationName: mutation ? mutation.name : "Ninguna",
+        mutationMult: mutation ? mutation.multiplier : 1,
         clamped: size.clamped || years.clamped,
-        income: petIncome(pet, size.value, years.value) * rebirthMult,
+        income: petIncome(pet, size.value, years.value, slot.mutation) * rebirthMult,
     };
 }
 
-// Una tarjeta: buscador de pet + tamaño + edad + rebirth + resultado
+// Una tarjeta: buscador de pet + tamaño + edad + mutación + rebirth + resultado
 function PetCard({ title, pets, slot, onChange, result }) {
     const [query, setQuery] = useState("");
     const q = query.trim().toLowerCase();
@@ -123,6 +127,17 @@ function PetCard({ title, pets, slot, onChange, result }) {
                 </label>
             </div>
 
+            {/* Mutación del pet */}
+            <label className="rh-label" style={{ display: "block", marginTop: 14 }}>Mutación
+                <select className="rh-input rh-gold-box" style={{ width: "100%" }} value={slot.mutation}
+                        onChange={(e) => onChange({ ...slot, mutation: e.target.value })} aria-label={`Mutación de ${title}`}>
+                    <option value="">Sin mutación</option>
+                    {MUTATIONS.map((m) => (
+                        <option key={m.id} value={m.id}>{m.name} · ×{m.multiplier}</option>
+                    ))}
+                </select>
+            </label>
+
             {/* Rebirth del jugador */}
             <label className="rh-label" style={{ display: "block", marginTop: 14 }}>Rebirth del jugador
                 <select className="rh-input rh-gold-box" style={{ width: "100%" }} value={slot.rebirth}
@@ -178,8 +193,8 @@ function WinnerCard({ ra, rb }) {
 
 export default function PetComparator() {
     const pets = useMemo(() => [...allPets()].sort((a, b) => a.name.localeCompare(b.name)), []);
-    const [a, setA] = useState({ petId: null, size: "1", years: "1", rebirth: 0 });
-    const [b, setB] = useState({ petId: null, size: "1", years: "1", rebirth: 0 });
+    const [a, setA] = useState({ petId: null, size: "1", years: "1", mutation: "", rebirth: 0 });
+    const [b, setB] = useState({ petId: null, size: "1", years: "1", mutation: "", rebirth: 0 });
 
     const ra = useMemo(() => calcSlot(a), [a]);
     const rb = useMemo(() => calcSlot(b), [b]);
@@ -197,6 +212,8 @@ export default function PetComparator() {
         ["Multiplicador por tamaño", formatMultiplier(sizeMultiplier(ra.size)), formatMultiplier(sizeMultiplier(rb.size))],
         ["Edad", `Año ${ra.years}`, `Año ${rb.years}`],
         ["Multiplicador por edad", formatMultiplier(ageMultiplier(ra.years)), formatMultiplier(ageMultiplier(rb.years))],
+        ["Mutación", ra.mutationName, rb.mutationName],
+        ["Multiplicador por mutación", formatMultiplier(ra.mutationMult), formatMultiplier(rb.mutationMult)],
         ["Rebirth", `Rebirth ${ra.rebirth}`, `Rebirth ${rb.rebirth}`],
         ["Multiplicador por rebirth", formatMultiplier(ra.rebirthMult), formatMultiplier(rb.rebirthMult)],
         ["Dinero base del pet", formatMoneyPerSec(ra.pet.base), formatMoneyPerSec(rb.pet.base)],
@@ -205,7 +222,7 @@ export default function PetComparator() {
     return (
         <>
             <style>{LAYOUT_CSS}</style>
-            <Mascota texto="Elige dos pets, escribe el tamaño y la edad, elige el rebirth de cada uno y compara cuánto dinero por segundo generan." />
+            <Mascota texto="Elige dos pets, escribe el tamaño y la edad, elige la mutación y el rebirth de cada uno y compara cuánto dinero por segundo generan." />
 
             <div className="rh-main">
                 {/* Pet A · ganador · Pet B */}
@@ -257,7 +274,7 @@ export default function PetComparator() {
                     )}
 
                     <p className="rh-meta" style={{ marginTop: 10 }}>
-                        Fórmula del juego: base × tamaño^{ECONOMY.incomeSizeExponent} × (1 + {ECONOMY.incomeAgeBonus} × (año−1)/{MAX_YEARS - 1}) × multiplicador de rebirth.
+                        Fórmula del juego: base × tamaño^{ECONOMY.incomeSizeExponent} × (1 + {ECONOMY.incomeAgeBonus} × (año−1)/{MAX_YEARS - 1}) × mutación × multiplicador de rebirth.
                     </p>
                 </section>
             </div>
