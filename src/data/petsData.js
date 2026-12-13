@@ -143,10 +143,47 @@ PETS["Fusion_Wendigo"] = {
     base: 12200, group: "exclusive", acquisition: "Fusión",
 };
 
+// [EXACTO] Orc: fusión que parte del Golem SECRET del bioma Ancient.
+PETS["Fusion_Orc"] = {
+    id: "Fusion_Orc", name: "Orc", model: "Orc", biome: "Ancient", biomeName: "Fusión",
+    egg: "OrcEgg", rank: 5, rarity: "SECRET", speed: 83,
+    base: 19000, group: "exclusive", acquisition: "Fusión",
+};
+
+// [EXACTO] Umbra Chimera: secreto de Stock, se obtiene fusionando pets de Stock.
+PETS["Fusion_UmbraChimera"] = {
+    id: "Fusion_UmbraChimera", name: "Umbra Chimera", model: "UmbraChimera", biome: "Stock", biomeName: "Stock",
+    egg: "UmbraChimeraEgg", rank: 5, rarity: "SECRET", speed: 102,
+    base: 19000, group: "exclusive", acquisition: "Fusión",
+};
+
+// ─────────────────────────────────────────────────────────────
+// Pets lunares (uno por zona)
+// ─────────────────────────────────────────────────────────────
+// [EXACTO] Sacados de LunarUpdate. rank 6, rareza "LUNAR".
+// sale = precio de venta base (no usa la regla de $/s × 30).
+[
+    // [biomaId, nombre, modelo, $/s, venta, velocidad]
+    ["Desert", "Eagle Owl", "EagleOwl", 14500, 6000000, 101],
+    ["Lake", "Kelpie", "Kelpie", 16000, 7500000, 102],
+    ["Fantasy", "Mystic Stag", "MysticStag", 17500, 9000000, 103],
+    ["Sakura", "Hakutaku", "Hakutaku", 19500, 11000000, 104],
+    ["Lava", "Infernal Ram", "InfernalRam", 21500, 15000000, 105],
+    ["Frost", "Fenrir", "Fenrir", 24000, 17000000, 106],
+    ["Ancient", "Minotaur", "Minotaur", 28000, 20000000, 107],
+].forEach(([biomeId, name, model, base, sale, speed]) => {
+    const b = BIOME_ROWS.find((row) => row.id === biomeId);
+    const id = `Lunar_${biomeId}`;
+    PETS[id] = {
+        id, name, model, biome: b.id, biomeName: b.name, egg: b.eggId,
+        rank: 6, rarity: "LUNAR", speed, base, sale, group: "lunar", acquisition: "Lunar",
+    };
+});
+
 // ─────────────────────────────────────────────────────────────
 // Huevos de fusión y especiales
 // ─────────────────────────────────────────────────────────────
-// [EXACTO] Todos los huevos de fusión incuban 36000 s = 600 min.
+// [EXACTO] Los huevos de fusión incuban 36000 s = 600 min, salvo Umbra Chimera (28800 s = 480 min).
 [
     ["AnubisEgg", "Anubis Egg", "Fusion_AscendedAnubis"],
     ["AncientTritonEgg", "Ancient Triton Egg", "Fusion_AncientTriton"],
@@ -154,10 +191,12 @@ PETS["Fusion_Wendigo"] = {
     ["NineTailedFoxEgg", "Nine-Tailed Fox Egg", "Fusion_NineTailedFox"],
     ["DragonEgg", "Dragon Egg", "Fusion_Dragon"],
     ["WendigoEgg", "Wendigo Egg", "Fusion_Wendigo"],
-].forEach(([id, name, petId]) => {
+    ["OrcEgg", "Orc Egg", "Fusion_Orc"],
+    ["UmbraChimeraEgg", "Umbra Chimera Egg", "Fusion_UmbraChimera", 480],
+].forEach(([id, name, petId, minutes = 600]) => {
     ALL_EGGS.push({
         id, name, group: "fusion", biome: "Fusión",
-        incubationMinutes: 600, pets: [petId], hatchModel: "single",
+        incubationMinutes: minutes, pets: [petId], hatchModel: "single",
     });
 });
 

@@ -1,7 +1,7 @@
 // gameData.js — Economía, tamaños, crecimiento, suerte y rebirths de RIDE AND HATCH.
 // Los PETS y HUEVOS ahora viven en petsData.js (aquí se re-exportan para que
 // los demás archivos que importan de "gameData.js" sigan funcionando igual).
-//   [EXACTO]   = sale tal cual del archivo del juego (.rbxlx del 2026-12-06 19:07).
+//   [EXACTO]   = sale tal cual del archivo del juego (.rbxlx del 2026-12-13 11:25).
 //   [ESTIMADO] = NO está en el archivo (vive en el servidor): reemplázalo.
 
 import { RARITIES, BIOME_ROWS, BIOME_PET_IDS } from "./petsData.js";
@@ -27,27 +27,41 @@ export const THEME = {
         EPIC: "#b57bff",
         LEGENDARY: "#ffb84d",
         SECRET: "#ff5c7a",
+        LUNAR: "#687bdb",
         EXCLUSIVE: "#39daed",
     },
 };
 
 export const RARITY_LABEL_ES = {
     COMMON: "Común", RARE: "Raro", EPIC: "Épico", LEGENDARY: "Legendario",
-    SECRET: "Secreto", EXCLUSIVE: "Exclusivo",
+    SECRET: "Secreto", LUNAR: "Lunar", EXCLUSIVE: "Exclusivo",
 };
 
-// [EXACTO] Economía global
+// [EXACTO] Economía global (índice de los arreglos = rebirths hechos, 0..9)
 export const ECONOMY = {
-    multipliersByRebirth: [1, 1, 2, 2, 3, 3, 4, 4],
-    capacitiesByRebirth: [4, 5, 5, 6, 6, 7, 7, 8],
-    luckCaps: [30, 50, 70, 90, 110, 130, 150, 170],
+    multipliersByRebirth: [1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
+    capacitiesByRebirth: [4, 5, 5, 6, 6, 7, 7, 8, 8, 9],
+    luckCaps: [30, 50, 70, 90, 110, 130, 150, 170, 190, 220],
     luckCostFactor: 0.2,
     luckUpgradeSteps: [1, 5, 10],
+    masteryGate: 210,          // una mejora de suerte no puede saltarse este nivel
+    // Con 9 rebirths, costo de cada nivel de suerte del 211 al 220
+    masteryLuckCosts: [2e10, 9e9, 1.08e10, 1.26e10, 1.44e10, 1.62e10, 2.4e10, 3.2e10, 4e10, 5e10],
     incomeSizeExponent: 0.6,   // producción = base * tamaño^0.6 * ...
-    incomeAgeBonus: 0.735,     // ... * (1 + 0.735*(años-1)/99)
+    incomeAgeBonus: 0.735,     // ... * (1 + 0.735*(min(años,100)-1)/99)
+    ascendedBonusPerYear: 0.004, // ... * (1 + 0.004*max(0, años-100))
+    primordialMultiplier: 1.5, // mutación Primordial
     maxPetYears: 100,
-    salePriceFactor: 30,       // venta = floor(producción*30)
-    rebirthCosts: [1e6, 7.2e7, 4.3e8, 1.06e9, 2.12e9, 5.15e9, 8.45e9],
+    maxAscendedYears: 150,     // solo pets ascendidos
+    salePriceFactor: 30,       // venta = floor(producción*30); los lunares usan "sale"
+    rebirthCosts: [1e6, 7.2e7, 4.3e8, 1.06e9, 2.12e9, 5.15e9, 8.45e9, 1.2e10, 3e10],
+};
+
+// [EXACTO] Mejoras lunares
+export const LUNAR = {
+    primordialPrice: 1.75e8,
+    primordialSuccess: 0.25,
+    ascensionPrice: 3.5e8,
 };
 
 // [EXACTO] Bandas de tamaño
@@ -69,15 +83,20 @@ export const SIZE_NAMES = [
     { name: "Huge", label: "Enorme", below: Infinity },
 ];
 
-// [EXACTO] Velocidad de montura de los pets SECRET según tamaño (rideSpeed)
+// [EXACTO] Velocidad de montura de los pets SECRET y LUNAR según tamaño (rideSpeed)
 export const SECRET_SIZE_SPEED = { Huge: 1.25, Big: 1.15 };
+
+// XP por año a partir de 100 (un valor por cada tramo de 10 años)
+const ASCENDED_XP = [7200, 9000, 10800, 12600, 14400];
 
 // [EXACTO] Crecimiento por edad (PetGrowth)
 export const GROWTH = {
     maxAge: 100,
+    maxAscendedAge: 150,
     secondsPerFood: 120,
     unfedXPPerSecond: 0.05,
-    xpToNextYear: (years) => 600 + 20 * years,
+    xpToNextYear: (years) =>
+        years < 100 ? 600 + 20 * years : ASCENDED_XP[Math.min(4, Math.floor((years - 100) / 10))],
     fruits: [
         { id: "ForestBerry", name: "Forest Berry", food: 4, price: 900, xp: 4 },
         { id: "HoneyApple", name: "Honey Apple", food: 12, price: 2400, xp: 48 },
@@ -125,8 +144,8 @@ export const EGG_ODDS = {
 
 // [EXACTO] Requisitos por rebirth (PetsvalosEconomyConfig.Rebirths).
 // Para hacer el rebirth N hay que cumplir DOS cosas: pagar el costo en dinero y tener
-// 1 pet de cada uno de los 7 biomas. Cada fila indica el rank (1=COMMON ... 5=SECRET)
-// del pet exigido en cada bioma, en el orden de BIOME_ROWS:
+// los 7 pets exigidos. En los rebirths 1 a 8 es 1 pet de cada bioma: cada fila indica el
+// rank (1=COMMON ... 5=SECRET) en el orden de BIOME_ROWS:
 // Desert, Lake, Fantasy, Sakura, Lava, Frost, Ancient.
 const REBIRTH_NEED_RANKS = [
     [1, 1, 1, 1, 1, 1, 1], // Rebirth 1
@@ -136,18 +155,37 @@ const REBIRTH_NEED_RANKS = [
     [4, 4, 3, 3, 3, 2, 2], // Rebirth 5
     [5, 3, 3, 4, 3, 3, 2], // Rebirth 6
     [5, 3, 4, 3, 5, 3, 3], // Rebirth 7
+    [5, 5, 5, 5, 5, 4, 4], // Rebirth 8
+];
+
+const biomeNeed = (bi, rank) => ({
+    biomeId: BIOME_ROWS[bi].id,
+    biomeName: BIOME_ROWS[bi].name,
+    petId: BIOME_PET_IDS[bi][rank - 1],
+    rarity: RARITIES[rank - 1],
+});
+
+// El rebirth 9 es especial: pide un lunar, Umbra Chimera y un Golem Primordial.
+const REBIRTH_9_NEEDS = [
+    { biomeId: "Desert", biomeName: BIOME_ROWS[0].name, petId: "Lunar_Desert", rarity: "LUNAR" },
+    biomeNeed(2, 5),
+    { biomeId: "Stock", biomeName: "Stock", petId: "Fusion_UmbraChimera", rarity: "SECRET" },
+    biomeNeed(3, 5),
+    biomeNeed(4, 5),
+    biomeNeed(5, 5),
+    { ...biomeNeed(6, 5), mutation: "Primordial" },
+];
+
+const REBIRTH_NEEDS = [
+    ...REBIRTH_NEED_RANKS.map((ranks) => ranks.map((rank, bi) => biomeNeed(bi, rank))),
+    REBIRTH_9_NEEDS,
 ];
 
 // number = rebirth que se obtiene (pasa de number-1 a number).
 // Los multiplicadores, capacidad y suerte máx. son los que tendrás DESPUÉS de hacerlo.
-export const REBIRTHS = REBIRTH_NEED_RANKS.map((ranks, i) => {
-    const needs = ranks.map((rank, bi) => ({
-        biomeId: BIOME_ROWS[bi].id,
-        biomeName: BIOME_ROWS[bi].name,
-        petId: BIOME_PET_IDS[bi][rank - 1],
-    }));
+export const REBIRTHS = REBIRTH_NEEDS.map((needs, i) => {
     const rarityCount = {};
-    ranks.forEach((rank) => { rarityCount[RARITIES[rank - 1]] = (rarityCount[RARITIES[rank - 1]] || 0) + 1; });
+    needs.forEach(({ rarity }) => { rarityCount[rarity] = (rarityCount[rarity] || 0) + 1; });
     return {
         number: i + 1,
         cost: ECONOMY.rebirthCosts[i],
