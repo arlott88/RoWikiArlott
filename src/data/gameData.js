@@ -197,3 +197,9 @@ export const REBIRTHS = REBIRTH_NEEDS.map((needs, i) => {
         rarityCount,
     };
 });
+
+// [ESTIMADO] Probabilidad de que un huevo de zona dé su pet lunar (0.002 = 0.2%).
+export const LUNAR_CHANCE = 0.002;
+
+// [ESTIMADO] Puntos extra para el secreto en los huevos de zona (0.002 = 0.2%).
+export const SECRET_BONUS = 0.002;

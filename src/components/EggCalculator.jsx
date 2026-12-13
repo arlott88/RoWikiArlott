@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { EGGS, ECONOMY, LUCK_BOOSTS, PETS } from "../data/gameData.js";
 import { computeEggOdds, filterEggs, clampLuck, eggRarityRates, isEstimatedModel } from "../utils/eggProbabilities.js";
-import { luckUpgradeTotal, petIncome, maxLuck } from "../utils/statFormulas.js";
+import { luckUpgradeTotal, petIncome, maxLuck, ratesWithLunar, rowsWithLunar } from "../utils/statFormulas.js";
 import {
     formatPercent, formatOneIn, formatDelta, formatMoney, formatMoneyPerSec,
     formatMultiplier, rarityLabel,
@@ -23,14 +23,19 @@ export default function EggCalculator() {
     const eggs = useMemo(() => filterEggs(query), [query]);
     const odds = useMemo(() => computeEggOdds(eggId, luck, boost), [eggId, luck, boost]);
     // Tasas por rareza del huevo elegido: cambian al cambiar de huevo, de suerte o de boost
-    const rates = useMemo(() => eggRarityRates(eggId, luck, boost), [eggId, luck, boost]);
+    const rates = useMemo(
+        () => ratesWithLunar(eggRarityRates(eggId, luck, boost), eggRarityRates(eggId, 1, 1)[4]),
+        [eggId, luck, boost],
+    );
     const egg = odds.egg;
 
     const rows = useMemo(() => {
-        const r = [...odds.rows];
+        const lunarPet = Object.values(PETS).find((p) => p.rarity === "LUNAR" && p.egg === eggId);
+        const r = rowsWithLunar(odds.rows, lunarPet);
         if (sortBy === "rarity") r.sort((a, b) => b.pet.rank - a.pet.rank);
+        else r.sort((a, b) => b.adjustedChance - a.adjustedChance);
         return r;
-    }, [odds, sortBy]);
+    }, [odds, sortBy, eggId]);
 
     const changeRebirth = (r) => { setRebirth(r); setLuck((l) => clampLuck(l, r)); };
     const setLuckSafe = (v) => setLuck(clampLuck(v, rebirth));
@@ -102,8 +107,8 @@ export default function EggCalculator() {
                         <h2 id="h-res">3 · {egg?.name}</h2>
                         <p className="rh-meta rh-rates">
                             <span>Tasas por rareza:</span>
-                            {["COMMON", "RARE", "EPIC", "LEGENDARY", "SECRET"].map((r, i) => (
-                                <span key={r} style={{ color: `var(--rar-${r.toLowerCase()})` }}>{rarityLabel(r)[0]} {formatPercent(rates[i])}</span>
+                            {["COMMON", "RARE", "EPIC", "LEGENDARY", "SECRET", "LUNAR"].map((r, i) => (
+                                <span key={r} style={{ color: `var(--rar-${r.toLowerCase()})` }}>{r === "LUNAR" ? "Lu" : rarityLabel(r)[0]} {formatPercent(rates[i])}</span>
                             ))}
                         </p>
                         <select className="rh-input rh-auto" value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Ordenar">

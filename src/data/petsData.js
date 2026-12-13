@@ -84,18 +84,18 @@ STOCK_ROWS.forEach((s, i) => {
 const ancientRaccoon = PETS["Ancient_COMMON_Raccoon"];
 const desertAnubis = PETS["Desert_SECRET_Anubis"];
 
-// [EXACTO] Ascended Anubis: fusión del Anubis SECRET, base ×1.8
+// [EXACTO] Ascended Anubis: fusión del Anubis SECRET, base 9000 $/s
 PETS["Fusion_AscendedAnubis"] = {
     id: "Fusion_AscendedAnubis", name: "Ascended Anubis", biome: "Desert", biomeName: "Fusión",
     egg: "AnubisEgg", rank: 5, rarity: "SECRET", speed: desertAnubis.speed,
-    base: desertAnubis.base * 1.8, group: "exclusive", acquisition: "Fusión",
+    base: 9000, group: "exclusive", acquisition: "Fusión",
 };
 
-// [EXACTO] Chubby Raccoon: pet de comunidad (mismos stats que el Raccoon común)
+// [EXACTO] Chubby Raccoon: pet de comunidad (velocidad del Raccoon común, base 650 $/s)
 PETS["Community_BabyRaccoon"] = {
     id: "Community_BabyRaccoon", name: "Chubby Raccoon", biome: "Community", biomeName: "Comunidad",
     egg: null, rank: 1, rarity: "COMMON", speed: ancientRaccoon.speed,
-    base: ancientRaccoon.base, group: "exclusive", acquisition: "Comunidad",
+    base: 650, group: "exclusive", acquisition: "Comunidad",
 };
 
 // [EXACTO] Ancient Triton: pet de fusión (ritual "Tidevault Fusion" en Mystic Lake con 2 jugadores,
@@ -103,44 +103,43 @@ PETS["Community_BabyRaccoon"] = {
 PETS["Fusion_AncientTriton"] = {
     id: "Fusion_AncientTriton", name: "Ancient Triton", model: "AncientTriton", biome: "Lake", biomeName: "Fusión",
     egg: "AncientTritonEgg", rank: 5, rarity: "SECRET", speed: 84,
-    base: 8200, group: "exclusive", acquisition: "Fusión",
+    base: 10500, group: "exclusive", acquisition: "Fusión",
 };
 
 // [EXACTO] Alicorn: pet de fusión que parte del Unicorn SECRET del bioma Fantasy.
-// Del archivo: model/movement "AlicornPrismatic", velocidad 76, base 8200 $/s, huevo "AlicornEgg", exclusivo.
+// Del archivo: model/movement "AlicornPrismatic", velocidad 76, base 12500 $/s, huevo "AlicornEgg", exclusivo.
 // Hereda bioma, rank y rareza del Unicorn (SECRET).
 // El juego usa "alicornOffering" como ofrenda en la fusión; el detalle del ritual no está confirmado aquí.
 PETS["Fusion_Alicorn"] = {
     id: "Fusion_Alicorn", name: "Alicorn", model: "AlicornPrismatic", biome: "Fantasy", biomeName: "Fusión",
     egg: "AlicornEgg", rank: 5, rarity: "SECRET", speed: 76,
-    base: 8200, group: "exclusive", acquisition: "Fusión",
+    base: 12500, group: "exclusive", acquisition: "Fusión",
 };
 
 // [EXACTO] Nine-Tailed Fox (Kurama): fusión que parte del Kitsune SECRET del bioma Sakura.
-// Del archivo: model/movement "KyubiSakura", velocidad 77, base 10200 $/s, huevo "NineTailedFoxEgg", exclusivo.
+// Del archivo: model/movement "KyubiSakura", velocidad 77, base 15000 $/s, huevo "NineTailedFoxEgg", exclusivo.
 PETS["Fusion_NineTailedFox"] = {
     id: "Fusion_NineTailedFox", name: "Nine-Tailed Fox", model: "KyubiSakura", biome: "Sakura", biomeName: "Fusión",
     egg: "NineTailedFoxEgg", rank: 5, rarity: "SECRET", speed: 77,
-    base: 10200, group: "exclusive", acquisition: "Fusión",
+    base: 15000, group: "exclusive", acquisition: "Fusión",
 };
 
 // [EXACTO] Dragon: fusión que parte del Phoenix SECRET del bioma Lava.
-// Del archivo: model/movement "EmberthornDrake", velocidad 76.5, base 11200 $/s, huevo "DragonEgg", exclusivo.
-// OJO: en el código del juego está desactivado salvo en Studio o con el atributo EnableDragonFusion,
-// así que puede que aún no se pueda conseguir en el juego público.
+// Del archivo: model/movement "EmberthornDrake", velocidad 76.5, base 16500 $/s, huevo "DragonEgg", exclusivo.
+// Activado en esta versión del juego (atributo EnableDragonFusion).
 PETS["Fusion_Dragon"] = {
     id: "Fusion_Dragon", name: "Dragon", model: "EmberthornDrake", biome: "Lava", biomeName: "Fusión",
     egg: "DragonEgg", rank: 5, rarity: "SECRET", speed: 76.5,
-    base: 11200, group: "exclusive", acquisition: "Fusión",
+    base: 16500, group: "exclusive", acquisition: "Fusión",
 };
 
 // [EXACTO] Wendigo: fusión que parte del Yeti SECRET del bioma Frost.
 // Ritual: 2 jugadores, cada uno sujeta su Yeti SECRET en un altar; cada Yeti se convierte en huevo.
-// Del archivo: model/movement "Wendigo", velocidad 80, base 12200 $/s, huevo "WendigoEgg", exclusivo.
+// Del archivo: model/movement "Wendigo", velocidad 80, base 17500 $/s, huevo "WendigoEgg", exclusivo.
 PETS["Fusion_Wendigo"] = {
     id: "Fusion_Wendigo", name: "Wendigo", model: "Wendigo", biome: "Frost", biomeName: "Fusión",
     egg: "WendigoEgg", rank: 5, rarity: "SECRET", speed: 80,
-    base: 12200, group: "exclusive", acquisition: "Fusión",
+    base: 17500, group: "exclusive", acquisition: "Fusión",
 };
 
 // [EXACTO] Orc: fusión que parte del Golem SECRET del bioma Ancient.
