@@ -1,6 +1,7 @@
 // Mascota.jsx — personaje fijo en la esquina inferior derecha con globo de diálogo.
 // El globo aparece al pasar el mouse, al hacer clic (queda fijo) o al enfocar con teclado.
 import { useState } from "react";
+import { useT } from "../../i18n.jsx";
 import "../styles/EggCalculator.css";
 
 const estiloAroDorado = {
@@ -11,6 +12,7 @@ const estiloAroDorado = {
 };
 
 export default function Mascota({ texto }) {
+    const t = useT("ride-and-hatch");
     const [abierto, setAbierto] = useState(false);
     const [fijado, setFijado] = useState(false);
 
@@ -36,7 +38,7 @@ export default function Mascota({ texto }) {
                 style={estiloAroDorado}
                 data-fijado={fijado ? "true" : "false"}
                 aria-expanded={mostrarGlobo}
-                aria-label="Mostrar u ocultar mensaje de la mascota"
+                aria-label={t("mascot.toggle")}
                 onClick={() => setFijado((prev) => !prev)}
             >
                 <svg className="rh-mascota" aria-hidden="true" viewBox="70 0 260 262">
