@@ -10,6 +10,8 @@ const SHARED = {
         "sidebar.games": "Juegos de Roblox",
         "game.ride.name": "Monta y Eclosiona",
         "game.ride.tag": "Calculadora + Wiki",
+        "game.animon.name": "Animon",
+        "game.animon.tag": "Wiki",
     },
     en: {
         "sidebar.collapse": "Collapse menu",
@@ -19,11 +21,18 @@ const SHARED = {
         "sidebar.games": "Roblox games",
         "game.ride.name": "Ride and Hatch",
         "game.ride.tag": "Calculator + Wiki",
+        "game.animon.name": "Animon",
+        "game.animon.tag": "Wiki",
     },
 };
 
-// Lee automáticamente los es.json y en.json de cada juego
-const files = import.meta.glob("./*/i18n/*.json", { eager: true, import: "default" });
+// Lee automáticamente los es.json y en.json de cada juego (a cualquier profundidad)
+const files = import.meta.glob("./**/i18n/*.json", { eager: true, import: "default" });
+
+// Busca el JSON de un juego sin importar en qué subcarpeta esté
+const findFile = (game, lang) =>
+    files[Object.keys(files).find((path) => path.endsWith(`/${game}/i18n/${lang}.json`))];
+
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
@@ -41,10 +50,10 @@ export function useT(game) {
     const { lang } = useContext(LanguageContext);
 
     return (key, vars = {}) => {
-        const text = files[`./${game}/i18n/${lang}.json`]?.[key]
+        const text = findFile(game, lang)?.[key]
             ?? SHARED[lang]?.[key]
             ?? vars.fallback
-            ?? files[`./${game}/i18n/es.json`]?.[key]
+            ?? findFile(game, "es")?.[key]
             ?? key;
         return String(text).replace(/\{(\w+)\}/g, (m, name) => vars[name] ?? m);
     };

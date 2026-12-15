@@ -7,8 +7,8 @@ import {
     formatPercent, formatOneIn, formatDelta, formatMoney, formatMoneyPerSec,
     formatMultiplier, rarityLabel,
 } from "../utils/formatters.js";
-import { useT } from "../../i18n.jsx";
-import Mascota from "./Mascota.jsx";
+import { useT } from "../../../i18n.jsx";
+import Mascota from "../../../components/Mascota.jsx";
 import "../styles/EggCalculator.css";
 
 export default function EggCalculator() {

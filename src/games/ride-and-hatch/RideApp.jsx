@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useT } from "../i18n.jsx";
+import { useT } from "../../i18n.jsx";
 import EggCalculator from "./components/EggCalculator.jsx";
 import PetWiki from "./components/PetWiki.jsx";
 import PetComparator from "./components/PetComparator.jsx";

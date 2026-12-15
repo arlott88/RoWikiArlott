@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { RARITIES, ECONOMY, SIZE_BANDS } from "../data/gameData.js";
 import { allPets, petIncome } from "../utils/statFormulas.js";
 import { formatMoneyPerSec, rarityLabel, formatPercent } from "../utils/formatters.js";
-import { useT } from "../../i18n.jsx";
-import Mascota from "./Mascota.jsx";
+import { useT } from "../../../i18n.jsx";
+import Mascota from "../../../components/Mascota.jsx";
 import "../styles/EggCalculator.css";
 
 export default function PetWiki() {

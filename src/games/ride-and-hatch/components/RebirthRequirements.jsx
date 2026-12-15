@@ -2,8 +2,8 @@ import { useState } from "react";
 import { REBIRTHS, PETS, RARITIES } from "../data/gameData.js";
 import { petIncome } from "../utils/statFormulas.js";
 import { formatMoney, formatMoneyPerSec, formatMultiplier, rarityLabel } from "../utils/formatters.js";
-import { useT } from "../../i18n.jsx";
-import Mascota from "./Mascota.jsx";
+import { useT } from "../../../i18n.jsx";
+import Mascota from "../../../components/Mascota.jsx";
 import "../styles/EggCalculator.css";
 
 export default function RebirthRequirements() {

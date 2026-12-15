@@ -4,8 +4,8 @@ import { useMemo, useState } from "react";
 import { PETS, ECONOMY, SIZE_BANDS, MUTATIONS } from "../data/gameData.js";
 import { allPets, petIncome, sizeMultiplier, ageMultiplier, rebirthMultiplier, sizeName } from "../utils/statFormulas.js";
 import { formatMoney, formatMoneyPerSec, formatMultiplier, formatDelta, rarityLabel } from "../utils/formatters.js";
-import { useT } from "../../i18n.jsx";
-import Mascota from "./Mascota.jsx";
+import { useT } from "../../../i18n.jsx";
+import Mascota from "../../../components/Mascota.jsx";
 import "../styles/EggCalculator.css";
 
 const MIN_SIZE = SIZE_BANDS[0].min;                      // 0.25

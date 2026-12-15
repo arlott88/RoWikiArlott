@@ -15,6 +15,7 @@
     "lingoweave": "^0.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tesseract.js": "^5.1.1",
     "unplugin": "^3.7.0"
   },
   "devDependencies": {

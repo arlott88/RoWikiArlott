@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import Sidebar from "./Sidebar.jsx";
-import RideApp from "./ride-and-hatch/RideApp.jsx";
+import RideApp from "./games/ride-and-hatch/RideApp.jsx";
 import { LanguageSelector } from "./i18n.jsx";
+import AnimonApp from "./games/animon/AnimonApp.jsx";
 
 export default function App() {
     const [activeGame, setActiveGame] = useState(() => {
@@ -35,6 +36,7 @@ export default function App() {
                 </div>
 
                 {activeGame === "ride" && <RideApp />}
+                {activeGame === "animon" && <AnimonApp />}
             </main>
 
             <Analytics />
