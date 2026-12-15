@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { GAMES } from "./data/gamesList.js";
 import { useT } from "./i18n.jsx";
+import GameLogo, { hasLogo } from "./components/GameLogo.jsx";
 
 export default function Sidebar({ activeGame, onSelectGame }) {
     const [open, setOpen] = useState(true);
@@ -40,10 +41,14 @@ export default function Sidebar({ activeGame, onSelectGame }) {
                             onClick={() => onSelectGame(game.id)}
                             title={name}
                         >
-                            <span className="rw-game-dot" style={{ background: game.accent }} />
+                            {(!open || !hasLogo(game.id)) && <span className="rw-game-dot" style={{ background: game.accent }} />}
                             {open && (
                                 <span className="rw-game-info">
-                                    <strong>{name}</strong>
+                                    {hasLogo(game.id) ? (
+                                        <GameLogo id={game.id} name={name} />
+                                    ) : (
+                                        <strong>{name}</strong>
+                                    )}
                                     <small>{tag}</small>
                                 </span>
                             )}
