@@ -1,3 +1,4 @@
+/* global __LAST_UPDATE_RIDE__ */
 import React, { useState } from "react";
 import { useT } from "../../i18n.jsx";
 import EggCalculator from "./components/EggCalculator.jsx";
@@ -5,6 +6,10 @@ import PetWiki from "./components/PetWiki.jsx";
 import PetComparator from "./components/PetComparator.jsx";
 import Mutations from "./components/Mutations.jsx";
 import RebirthRequirements from "./components/RebirthRequirements.jsx";
+import LastUpdate from "../../components/LastUpdate.jsx";
+
+// Fecha de respaldo (AAAA-MM-DD): se usa solo si no se puede leer la fecha del último commit.
+const LAST_UPDATE = "2026-12-13";
 
 const TABS = [
     { id: "wiki", labelKey: "tabs.wiki" },
@@ -44,6 +49,8 @@ export default function RideApp() {
             {tab === "compare" && <PetComparator />}
             {tab === "mutations" && <Mutations />}
             {tab === "rebirth" && <RebirthRequirements />}
+
+            <LastUpdate date={__LAST_UPDATE_RIDE__ ?? LAST_UPDATE} />
         </div>
     );
 }
