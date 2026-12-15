@@ -12,6 +12,7 @@ const SHARED = {
         "game.ride.tag": "Calculadora + Wiki",
         "game.animon.name": "Animon",
         "game.animon.tag": "Wiki",
+        "lastUpdate": "Última actualización",
     },
     en: {
         "sidebar.collapse": "Collapse menu",
@@ -23,6 +24,7 @@ const SHARED = {
         "game.ride.tag": "Calculator + Wiki",
         "game.animon.name": "Animon",
         "game.animon.tag": "Wiki",
+        "lastUpdate": "Last update",
     },
 };
 

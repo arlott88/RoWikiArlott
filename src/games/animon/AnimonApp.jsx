@@ -1,4 +1,3 @@
-/* global __LAST_UPDATE_ANIMON__ */
 import { useState } from "react";
 import { useT } from "../../i18n.jsx";
 import es from "./i18n/es.json";
@@ -13,12 +12,9 @@ import Types from "./components/Types.jsx";
 import Abilities from "./components/Abilities.jsx";
 import { TCtx } from "./components/Reference.jsx";
 import Mascota from "../../components/Mascota.jsx";
-import LastUpdate from "../../components/LastUpdate.jsx";
 import "./styles/animon.css";
 
 const DICT = { es, en };
-// Fecha de respaldo (AAAA-MM-DD): se usa solo si no se puede leer la fecha del último commit.
-const LAST_UPDATE = "2026-12-15";
 const VIEWS = ["dex", "abilities", "types", "craft", "breed", "nature", "EVs", "tierlist"];
 
 export default function AnimonApp() {
@@ -49,7 +45,6 @@ export default function AnimonApp() {
                     {view === "EVs" && <EVs t={t} open={open} />}
                     {view === "tierlist" && <TierList t={t} open={open} />}
                 </main>
-                <LastUpdate date={__LAST_UPDATE_ANIMON__ ?? LAST_UPDATE} />
                 <Mascota key={`${view}-${id === null}`} texto={mascot} />
             </div>
         </TCtx.Provider>

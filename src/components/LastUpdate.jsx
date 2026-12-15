@@ -1,55 +1,18 @@
-import React, { useState } from "react";
-import { useT } from "../../i18n.jsx";
-import EggCalculator from "./components/EggCalculator.jsx";
-import PetWiki from "./components/PetWiki.jsx";
-import PetComparator from "./components/PetComparator.jsx";
-import Mutations from "./components/Mutations.jsx";
-import RebirthRequirements from "./components/RebirthRequirements.jsx";
-import LastUpdate from "../../components/LastUpdate.jsx";
+import { useT } from "../i18n.jsx";
 
-// Fecha de la última actualización de datos (AAAA-MM-DD)
-const LAST_UPDATE = "2026-12-13";
+// Convierte AAAA-MM-DD en DD/MM/AAAA (sin pasar por Date, para evitar desfases de zona horaria).
+export function formatDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ""));
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso ?? "");
+}
 
-const TABS = [
-    { id: "wiki", labelKey: "tabs.wiki" },
-    { id: "mutations", labelKey: "tabs.mutations" },
-    { id: "eggs", labelKey: "tabs.eggs" },
-    { id: "compare", labelKey: "tabs.compare" },
-    { id: "rebirth", labelKey: "tabs.rebirths" },
-];
-
-export default function RideApp() {
+export default function LastUpdate({ date }) {
     const t = useT("ride-and-hatch");
-    const [tab, setTab] = useState("wiki");
+    if (!date) return null;
 
     return (
-        <div className="rh-wrap">
-            {/* Barra de pestañas de Ride and Hatch */}
-            <header className="rh-bar">
-                <div className="rh-bar-in">
-                    <nav className="rh-tabs" aria-label="Ride and Hatch">
-                        {TABS.map((item) => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                className={`rh-tab ${tab === item.id ? "on" : ""}`}
-                                onClick={() => setTab(item.id)}
-                            >
-                                {t(item.labelKey)}
-                            </button>
-                        ))}
-                    </nav>
-                </div>
-            </header>
-
-            {/* Contenido de la pestaña elegida */}
-            {tab === "eggs" && <EggCalculator />}
-            {tab === "wiki" && <PetWiki />}
-            {tab === "compare" && <PetComparator />}
-            {tab === "mutations" && <Mutations />}
-            {tab === "rebirth" && <RebirthRequirements />}
-
-            <LastUpdate date={LAST_UPDATE} />
-        </div>
+        <p className="rh-lastupdate">
+            {t("lastUpdate")}: <time dateTime={date}>{formatDate(date)}</time>
+        </p>
     );
 }
