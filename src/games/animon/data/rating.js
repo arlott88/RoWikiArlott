@@ -1,7 +1,7 @@
 // rating.js — set recomendado, habilidad recomendada y tier list. Es una orientación de la wiki, no oficial.
 //
 // Una sola puntuación (0-100) por Animon: rendimiento global estimado, no un ranking competitivo oficial.
-//   40% estadísticas base y rol · 25% habilidad exclusiva · 25% movimientos · 10% sinergia y tipos
+//   50% estadísticas base y rol · 10% habilidad exclusiva · 25% movimientos · 5% sinergia · 10% tipos
 // Exports: RATING (ficha individual), RANKED (clasificación única), DISTRIBUTION (Animon por tier), TIERS, TIER_CUTS.
 import dex from "./anidex.js";
 import moves from "./moves.js";
@@ -15,8 +15,8 @@ export const TIERS = ["SSS", "SS", "S", "A", "B", "C", "D", "F"];
 export const TIER_CUTS = { SSS: 80, SS: 74, S: 68, A: 62, B: 56, C: 50, D: 46, F: 0 };
 const tierOf = (points) => TIERS.find((t) => points >= TIER_CUTS[t]) ?? "F";
 
-// Pesos (suman 100). "synergy" mezcla sinergia del set (50%) y perfil de tipos (50%).
-export const WEIGHTS = { stats: 40, ability: 25, moves: 25, synergy: 10 };
+// Pesos (suman 100). "synergy" es la sinergia del set; "typing", ventajas y desventajas de tipos.
+export const WEIGHTS = { stats: 50, ability: 10, moves: 25, synergy: 5, typing: 10 };
 
 // Nota 1-10 de cada habilidad exclusiva en combate. Edítala si no estás de acuerdo (sin nota = 5).
 const ABILITY_SCORE = {
@@ -191,7 +191,8 @@ const scored = raw.map((r) => {
         stats: 0.5 * (r.stats / maxStats) + 0.5 * (r.role / maxRole),
         ability: (r.score - 1) / 9,
         moves: 0.55 * (r.offense / maxOffense) + 0.2 * r.coverage + 0.25 * clamp(r.sustain / 3),
-        synergy: 0.5 * r.synergy + 0.5 * r.typing,
+        synergy: r.synergy,
+        typing: r.typing,
     };
     const points = Object.entries(WEIGHTS).reduce((n, [k, v]) => n + v * parts[k], 0);
     return { ...r, parts, power: r.offense, points, tier: tierOf(points) };

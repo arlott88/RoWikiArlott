@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RANKED, TIERS } from "../data/rating.js";
 
-const COLOR = { SSS: "#ff4d6d", SS: "#ff7a33", S: "#ffb627", A: "#e6e04a", B: "#6edc7d", C: "#46c8ff", D: "#8c8cff", F: "#a8a29a" };
+export const COLOR = { SSS: "#ff4d6d", SS: "#ff7a33", S: "#ffb627", A: "#e6e04a", B: "#6edc7d", C: "#46c8ff", D: "#8c8cff", F: "#a8a29a" };
 
 export default function TierList({ t, open }) {
     const [finals, setFinals] = useState(false);

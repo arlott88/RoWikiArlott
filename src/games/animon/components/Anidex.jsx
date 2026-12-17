@@ -2,13 +2,20 @@ import { useContext, useState } from "react";
 import dex, { OBTAIN } from "../data/anidex.js";
 import moves from "../data/moves.js";
 import abilities from "../data/abilities.js";
-import { RATING } from "../data/rating.js";
+import { RANKED, RATING, TIERS } from "../data/rating.js";
+import { COLOR as TIER_COLOR } from "./TierList.jsx";
 import { COLORS, MoveTable, Panel, RankList, TCtx, Tag, damage, describe, utility } from "./Reference.jsx";
 
 export const STATS = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
 export const total = (a) => STATS.reduce((n, s) => n + a.baseStats[s], 0);
 const TYPES = [...new Set(dex.flatMap((a) => a.types))].sort();
 const SECTIONS = [...new Set(dex.map((a) => a.section))];
+const TIER_OF = Object.fromEntries(RANKED.map((r) => [r.a.id, r.tier]));
+
+function TierBadge({ id }) {
+    const tier = TIER_OF[id];
+    return tier ? <span className="an-tierb" style={{ "--c": TIER_COLOR[tier] }}>Tier {tier}</span> : null;
+}
 
 // Color e icono (trazos SVG 24x24) de cada tipo
 export const BADGE = {
@@ -117,6 +124,7 @@ export default function Anidex({ t, open }) {
                         <article key={a.id} className={`an-card${picked.includes(a.id) ? " on" : ""}`}>
                             <button className="an-open" onClick={() => open(a.id)}>
                                 <Emblem types={a.types} />
+                                <TierBadge id={a.id} />
                                 <span className="rh-meta an-num">{a.section === "anidex" ? `#${a.number}` : t("sec_" + a.section)}</span>
                                 <strong className="an-name">{nm(a)}</strong>
                                 <span className="an-types">{a.types.map((y) => <TypeLabel key={y} id={y} />)}</span>
@@ -128,6 +136,76 @@ export default function Anidex({ t, open }) {
                 </div>
             </section>
         </>
+    );
+}
+
+
+// ---------- Probabilidad de captura (misma fórmula que CatchChance del juego) ----------
+
+const CELLS = [
+    { id: "AniCell", name: "AniCell", mod: 1 },
+    { id: "LightAniCell", name: "Super Cell", mod: 2 },
+    { id: "HeavyAniCell", name: "Elite Cell", mod: 3 },
+    { id: "MaxCell", name: "Max Cell", mod: 2, raid: 90 },
+    { id: "MasterCell", name: "Master Cell", mod: 255 },
+];
+// Cápsulas de tipo: todas dan x3.5 si el Animon tiene ese tipo (si no, x1)
+const TYPE_CELLS = [
+    { id: "PsychicCell", name: "Psychic Cell", type: "Psychic" },
+    { id: "ElectricCell", name: "Electric Cell", type: "Electric" },
+    { id: "ShadowCell", name: "Shadow Cell", type: "Shadow" },
+    { id: "LeafCell", name: "Leaf Cell", type: "Leaf" },
+    { id: "WaterCell", name: "Water Cell", type: "Water" },
+    { id: "DemonCell", name: "Demon Cell", type: "Demon" },
+];
+const HP_STEPS = [100, 50, 25, 10, 1];
+const flo = (x) => Math.floor(x * 4096) / 4096;
+
+// rate = catchRate de la especie, hp = % de vida restante, mod = multiplicador de la cápsula, status = bono de estado
+export function catchChance(rate, hp, mod, status = 1) {
+    const r = Math.min(255, Math.floor(rate ?? 45));
+    const H = 100;
+    const a = Math.max(1, flo(flo(flo((3 * H - 2 * hp) * r * mod) / (3 * H)) * status));
+    if (a >= 255) return 1;
+    const b = Math.floor(65536 / (Math.floor((255 / a) ** 0.1875 * 4096) / 4096));
+    return Math.min(1, (b / 65536) ** 4);
+}
+const pct = (c) => (c >= 1 ? "100%" : c < 0.001 ? "<0.1%" : `${(c * 100).toFixed(c < 0.1 ? 1 : 0)}%`);
+
+function CatchTable({ t, rate, types }) {
+    const [hp, setHp] = useState(50);
+    const [status, setStatus] = useState(1);
+    const cells = [...CELLS.slice(0, 4), ...TYPE_CELLS.filter((c) => types.includes(c.type)).map((c) => ({ ...c, mod: 3.5 })), CELLS[4]];
+    return (
+        <section className="rh-panel">
+            <div className="rh-head"><h2>{t("catchChance", "Probabilidad de captura")}</h2><span className="rh-meta">{t("catchRate")}: {rate}</span></div>
+            <div className="rh-row rh-filters">
+                <label className="rh-meta">{t("catchHp", "Vida restante")}: <b>{hp}%</b>{" "}
+                    <input type="range" min="1" max="100" value={hp} onChange={(e) => setHp(+e.target.value)} />
+                </label>
+                <select className="rh-input an-select" value={status} onChange={(e) => setStatus(+e.target.value)}>
+                    <option value={1}>{t("catchNoStatus", "Sin estado")}</option>
+                    <option value={1.5}>{t("catchAilment", "Parálisis / veneno / quemadura (×1.5)")}</option>
+                    <option value={2.5}>{t("catchSleep", "Dormido / congelado (×2.5)")}</option>
+                </select>
+            </div>
+            <div className="rh-scroll">
+                <table className="rh-table">
+                    <thead><tr><th>{t("catchCell", "Cápsula")}</th><th>×</th>{HP_STEPS.map((h) => <th key={h}>{h}%</th>)}<th>{hp}%</th></tr></thead>
+                    <tbody>
+                    {cells.map((c) => (
+                        <tr key={c.id}>
+                            <td>{c.name}</td>
+                            <td>{c.mod === 255 ? "∞" : c.mod}</td>
+                            {HP_STEPS.map((h) => <td key={h}>{pct(catchChance(rate, h, c.mod, status))}</td>)}
+                            <td className="up">{pct(catchChance(rate, hp, c.mod, status))}</td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </div>
+            <p className="rh-meta">{t("catchNote", "Probabilidad de captura al lanzar la cápsula (las 4 sacudidas). Max Cell: tras vencer a un jefe de raid captura el 90 %; fuera de raid funciona como una Super Cell. Las cápsulas de tipo (×3.5) solo aparecen si el Animon tiene ese tipo. Quick, Timer, Dusk, Repeat, Heavy Duty y Reverse no se incluyen.")}</p>
+        </section>
     );
 }
 
@@ -163,7 +241,7 @@ export function Detail({ t, id, open }) {
         <>
             <div><button className="rh-chip" onClick={() => open(null)}>← {t("back")}</button></div>
             <section className="rh-panel">
-                <div className="rh-head"><h2>{nm(a)}</h2><span>{a.types.map((x) => <TypeLabel key={x} id={x} />)}</span></div>
+                <div className="rh-head"><h2>{nm(a)}</h2><span><TierBadge id={a.id} />{a.types.map((x) => <TypeLabel key={x} id={x} />)}</span></div>
                 <div className="rh-cols">
                     <div className="rh-col">
                         {[...STATS, "total"].map((s) => {
@@ -191,6 +269,7 @@ export function Detail({ t, id, open }) {
                     </div>
                 </div>
             </section>
+            <CatchTable t={t} rate={a.catchRate} types={a.types} />
             <section className="rh-panel">
                 <div className="rh-head"><h2>{t("recommended")}</h2></div>
                 <div className="rh-cols">

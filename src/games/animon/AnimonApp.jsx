@@ -8,6 +8,7 @@ import Craft from "./components/Craft.jsx";
 import Breeding from "./components/Breeding.jsx";
 import Nature from "./components/Nature.jsx";
 import EVs from "./components/EVs.jsx";
+import Versus from "./components/Versus.jsx";
 import Types from "./components/Types.jsx";
 import Abilities from "./components/Abilities.jsx";
 import { TCtx } from "./components/Reference.jsx";
@@ -15,7 +16,7 @@ import Mascota from "../../components/Mascota.jsx";
 import "./styles/animon.css";
 
 const DICT = { es, en };
-const VIEWS = ["dex", "abilities", "types", "craft", "breed", "nature", "EVs", "tierlist"];
+const VIEWS = ["dex", "abilities", "types", "craft", "breed", "nature", "versus", "EVs", "tierlist"];
 
 export default function AnimonApp() {
     const shared = useT(DICT);
@@ -42,6 +43,7 @@ export default function AnimonApp() {
                     {view === "craft" && <Craft t={t} />}
                     {view === "breed" && <Breeding t={t} />}
                     {view === "nature" && <Nature t={t} />}
+                    {view === "versus" && <Versus t={t} />}
                     {view === "EVs" && <EVs t={t} open={open} />}
                     {view === "tierlist" && <TierList t={t} open={open} />}
                 </main>
