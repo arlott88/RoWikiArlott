@@ -7,6 +7,15 @@ import { COLOR as TIER_COLOR } from "./TierList.jsx";
 import { COLORS, MoveTable, Panel, TCtx, Tag } from "./Reference.jsx";
 
 export const STATS = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
+const STAT_COLOR = {
+    hp: "#4eb857",
+    attack: "#d94b43",
+    defense: "#d99326",
+    spAttack: "#9a55d6",
+    spDefense: "#3b89d9",
+    speed: "#d9b726",
+    total: "#d6b45a",
+};
 export const total = (a) => STATS.reduce((n, s) => n + a.baseStats[s], 0);
 const TYPES = [...new Set(dex.flatMap((a) => a.types))].sort();
 const SECTIONS = [...new Set(dex.map((a) => a.section))];
@@ -174,14 +183,18 @@ export function Detail({ t, id, open }) {
             <section className="rh-panel">
                 <div className="rh-head"><h2>{nm(a)}</h2><span><TierBadge id={a.id} />{a.types.map((x) => <TypeLabel key={x} id={x} />)}</span></div>
                 <div className="rh-cols">
-                    <div className="rh-col">
+                    <div className="rh-col an-stats-list">
                         {[...STATS, "total"].map((s) => {
                             const v = s === "total" ? total(a) : a.baseStats[s];
+                            const max = s === "total" ? 900 : 180;
+                            const pct = Math.min(100, (v / max) * 100);
                             return (
-                                <div key={s} className="an-stat">
-                                    <span>{t(s)}</span>
-                                    <meter min="0" max={s === "total" ? 900 : 180} value={v} />
-                                    <b>{v}</b>
+                                <div key={s} className="an-stat" style={{ "--sc": STAT_COLOR[s] }}>
+                                    <span className="an-stat-lbl">{t(s)}</span>
+                                    <b className="an-stat-val">{v}</b>
+                                    <span className="an-stat-bar" aria-hidden="true">
+                                        <span style={{ width: `${pct}%` }} />
+                                    </span>
                                 </div>
                             );
                         })}
