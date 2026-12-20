@@ -701,6 +701,7 @@
   "fx_burn": "{p} % de probabilidad de quemar.",
   "fx_paralyze": "{p} % de probabilidad de paralizar.",
   "fx_poison": "{p} % de probabilidad de envenenar.",
+  "fx_freeze": "{p} % de probabilidad de congelar.",
   "fx_flinch": "{p} % de probabilidad de hacer retroceder.",
   "fx_crit": "Alta probabilidad de golpe crítico.",
   "fx_heal": "Recupera el {p} % de los PS máximos.",

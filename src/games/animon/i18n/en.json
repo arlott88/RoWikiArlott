@@ -701,6 +701,7 @@
   "fx_burn": "{p}% chance to burn.",
   "fx_paralyze": "{p}% chance to paralyze.",
   "fx_poison": "{p}% chance to poison.",
+  "fx_freeze": "{p}% chance to freeze.",
   "fx_flinch": "{p}% chance to make the target flinch.",
   "fx_crit": "High critical-hit chance.",
   "fx_heal": "Restores {p}% of max HP.",
