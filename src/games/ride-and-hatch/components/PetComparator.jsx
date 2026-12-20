@@ -15,21 +15,7 @@ const MAX_YEARS = ECONOMY.maxPetYears;                   // 100
 const badgeColor = (p) => `var(--rar-${p.group === "exclusive" ? "exclusive" : p.rarity.toLowerCase()})`;
 const findMutation = (id) => MUTATIONS.find((m) => m.id === id);
 
-// Disposición: tarjeta A · tarjeta del ganador · tarjeta B (en pantallas angostas se apilan)
-const LAYOUT_CSS = `
-.cmp-grid { display: grid; grid-template-columns: 1fr minmax(150px, 190px) 1fr; gap: 20px; align-items: start; }
-@media (max-width: 900px) { .cmp-grid { grid-template-columns: 1fr; } }
-`;
-
-// Estilos de la lista del buscador
-const listStyle = {
-    display: "flex", flexDirection: "column", gap: 10, listStyle: "none",
-    margin: "12px 0 14px", padding: 0, maxHeight: 280, overflowY: "auto",
-};
-const itemStyle = {
-    display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    gap: 14, width: "100%", textAlign: "left", padding: "12px 14px",
-};
+// Disposición en EggCalculator.css (.cmp-grid, .cmp-verdict, .cmp-list, .cmp-item)
 
 // Texto del input -> tamaño válido o null si está vacío / no es número
 function parseSize(text) {
@@ -93,15 +79,15 @@ function PetCard({ title, pets, slot, onChange, result }) {
             </div>
 
             {/* Buscador de pet */}
-            <input className="rh-input rh-grow" type="search" placeholder={t("cmp.search")}
+            <input className="rh-input" type="search" placeholder={t("cmp.search")}
                    value={query} onChange={(e) => setQuery(e.target.value)} aria-label={`${t("cmp.search")} ${title}`} />
             {q && (
-                <ul style={listStyle}>
+                <ul className="cmp-list">
                     {matches.map((p) => (
                         <li key={p.id}>
-                            <button type="button" className={`rh-egg ${p.id === slot.petId ? "on" : ""}`} style={itemStyle} onClick={() => pick(p.id)}>
+                            <button type="button" className={`rh-egg cmp-item ${p.id === slot.petId ? "on" : ""}`} onClick={() => pick(p.id)}>
                                 <span className="rh-egg-name">{petName(p)}</span>
-                                <span className="rh-egg-sub" style={{ whiteSpace: "nowrap" }}>{rarityText(p)} · {t(`biome.${p.biomeName}`, { fallback: p.biomeName })}</span>
+                                <span className="rh-egg-sub">{rarityText(p)} · {t(`biome.${p.biomeName}`, { fallback: p.biomeName })}</span>
                             </button>
                         </li>
                     ))}
@@ -111,7 +97,7 @@ function PetCard({ title, pets, slot, onChange, result }) {
 
             {/* Pet elegido */}
             {pet ? (
-                <dl className="rh-stats">
+                <dl className="rh-stats rh-stats-row">
                     <div className="rh-gold-box"><dt>{t("cmp.chosen")}</dt><dd>{petName(pet)}</dd></div>
                     <div><dt>{t("common.rarity")}</dt><dd><span className="rh-badge" style={{ "--c": badgeColor(pet) }}>{rarityText(pet)}</span></dd></div>
                     <div><dt>{t("cmp.base")}</dt><dd>{formatMoneyPerSec(pet.base)}</dd></div>
@@ -123,20 +109,20 @@ function PetCard({ title, pets, slot, onChange, result }) {
             {/* Tamaño y edad */}
             <div className="rh-row" style={{ alignItems: "flex-end", gap: 14 }}>
                 <label className="rh-label">{t("cmp.size")} · {MIN_SIZE}–{MAX_SIZE}
-                    <input className="rh-input rh-num rh-gold-box" type="number" min={MIN_SIZE} max={MAX_SIZE} step="0.01"
+                    <input className="rh-input rh-num" type="number" min={MIN_SIZE} max={MAX_SIZE} step="0.01"
                            inputMode="decimal" placeholder="1.23" value={slot.size}
                            onChange={(e) => onChange({ ...slot, size: e.target.value })} aria-label={`${t("cmp.size")} ${title}`} />
                 </label>
                 <label className="rh-label">{t("cmp.age")} · 1–{MAX_YEARS}
-                    <input className="rh-input rh-num rh-gold-box" type="number" min={1} max={MAX_YEARS} step="1"
+                    <input className="rh-input rh-num" type="number" min={1} max={MAX_YEARS} step="1"
                            inputMode="numeric" placeholder="25" value={slot.years}
                            onChange={(e) => onChange({ ...slot, years: e.target.value })} aria-label={`${t("cmp.age")} ${title}`} />
                 </label>
             </div>
 
             {/* Mutación del pet */}
-            <label className="rh-label" style={{ display: "block", marginTop: 14 }}>{t("cmp.mutation")}
-                <select className="rh-input rh-gold-box" style={{ width: "100%" }} value={slot.mutation}
+            <label className="rh-label">{t("cmp.mutation")}
+                <select className="rh-input" value={slot.mutation}
                         onChange={(e) => onChange({ ...slot, mutation: e.target.value })} aria-label={`${t("cmp.mutation")} ${title}`}>
                     <option value="">{t("cmp.noMutation")}</option>
                     {MUTATIONS.map((m) => (
@@ -146,8 +132,8 @@ function PetCard({ title, pets, slot, onChange, result }) {
             </label>
 
             {/* Rebirth del jugador */}
-            <label className="rh-label" style={{ display: "block", marginTop: 14 }}>{t("cmp.playerRebirth")}
-                <select className="rh-input rh-gold-box" style={{ width: "100%" }} value={slot.rebirth}
+            <label className="rh-label">{t("cmp.playerRebirth")}
+                <select className="rh-input" value={slot.rebirth}
                         onChange={(e) => onChange({ ...slot, rebirth: Number(e.target.value) })} aria-label={`Rebirth ${title}`}>
                     {ECONOMY.multipliersByRebirth.map((m, i) => (
                         <option key={i} value={i}>Rebirth {i} · {formatMultiplier(m)} {t("cmp.income")}</option>
@@ -160,10 +146,10 @@ function PetCard({ title, pets, slot, onChange, result }) {
             )}
 
             {/* Resultado de esta tarjeta */}
-            <dl className="rh-stats" style={{ marginTop: 14 }}>
+            <dl className="rh-stats">
                 <div className="rh-gold-box">
                     <dt>{t("cmp.perSecond")}</dt>
-                    <dd style={{ color: "var(--oro)" }}>{result ? formatMoneyPerSec(result.income) : "—"}</dd>
+                    <dd>{result ? formatMoneyPerSec(result.income) : "—"}</dd>
                 </div>
             </dl>
         </div>
@@ -184,17 +170,12 @@ function WinnerCard({ ra, rb }) {
     else if (winner) { name = petName(winner.r.pet); sub = t("cmp.won", { k: winner.k }); }
 
     return (
-        <div role="status" style={{
-            alignSelf: "center", textAlign: "center", padding: "18px 14px", borderRadius: 14,
-            border: "2px solid var(--oro)", background: "var(--panel2)",
-            boxShadow: "0 0 14px rgba(214, 180, 90, 0.35)",
-        }}>
-            <div style={{ fontSize: 28, lineHeight: 1 }} aria-hidden="true">🏆</div>
-            <div style={{ color: "var(--tenue)", fontSize: 13, letterSpacing: 1, textTransform: "uppercase", margin: "8px 0 4px" }}>
+        <div className="cmp-verdict" role="status">
+            <div style={{ color: "var(--tenue)", fontSize: "0.75rem", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 }}>
                 {tie ? t("cmp.result") : t("cmp.winner")}
             </div>
-            <div style={{ color: "var(--oro)", fontSize: 20, fontWeight: 700, wordBreak: "break-word" }}>{name}</div>
-            <div style={{ color: "var(--blanco)", fontSize: 14, marginTop: 4 }}>{sub}</div>
+            <div style={{ color: "var(--oro)", fontSize: "1.25rem", fontWeight: 700, wordBreak: "break-word" }}>{name}</div>
+            <div style={{ color: "var(--tenue)", fontSize: "0.86rem", marginTop: 4 }}>{sub}</div>
         </div>
     );
 }
@@ -232,7 +213,6 @@ export default function PetComparator() {
 
     return (
         <>
-            <style>{LAYOUT_CSS}</style>
             <Mascota texto={t("cmp.mascot")} />
 
             <div className="rh-main">

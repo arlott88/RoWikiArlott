@@ -37,11 +37,11 @@ export default function App() {
     }, []);
 
     return (
-        <div className="rw-shell">
+        <div className="rw-shell" data-game={activeGame}>
             <Sidebar activeGame={activeGame} onSelectGame={handleSelectGame} />
 
             <main className="rw-content">
-                <div className="rw-language-container">
+                <div className="rw-topbar">
                     <LastUpdate date={LAST_UPDATES[activeGame]} />
                     <LanguageSelector />
                 </div>

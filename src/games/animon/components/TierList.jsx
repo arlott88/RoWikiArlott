@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { RANKED, TIERS } from "../data/rating.js";
+import { BADGE } from "./Anidex.jsx";
 
 export const COLOR = { SSS: "#ff4d6d", SS: "#ff7a33", S: "#ffb627", A: "#e6e04a", B: "#6edc7d", C: "#46c8ff", D: "#8c8cff", F: "#a8a29a" };
 
@@ -21,11 +22,23 @@ export default function TierList({ t, open }) {
                 <div key={tier} className="an-rank" style={{ "--c": COLOR[tier] }}>
                     <b>{tier}</b>
                     <div>
-                        {list.filter((r) => r.tier === tier).map((r) => (
-                            <button key={r.a.id} className="rh-chip" title={`${t("total")} ${r.stats} · ${r.points.toFixed(1)} pts`} onClick={() => open(r.a.id)}>
-                                {nm(r.a)}
-                            </button>
-                        ))}
+                        {list.filter((r) => r.tier === tier).map((r) => {
+                            const [tc, path] = BADGE[r.a.types[0]] ?? BADGE.Normal;
+                            return (
+                                <button
+                                    key={r.a.id}
+                                    className="rh-chip an-tl-chip"
+                                    style={{ "--tc": tc }}
+                                    title={`${t("total")} ${r.stats} · ${r.points.toFixed(1)} pts`}
+                                    onClick={() => open(r.a.id)}
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d={path} />
+                                    </svg>
+                                    <span>{nm(r.a)}</span>
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
             ))}

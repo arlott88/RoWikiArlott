@@ -44,6 +44,11 @@ export default {
         name: "Big Heart",
         tier: "common",
     },
+    BlackRukh: {
+        description: "The user's Ice and Dark moves deal 10% more damage for each foe that has fainted this battle, up to 30%.",
+        name: "Black Rukh",
+        tier: "signature",
+    },
     BloodInTheWater: {
         description: "Once per battle, the first time the user's attack leaves an opponent at half HP or less, its Speed sharply rises and it heals a quarter of its max HP.",
         name: "Blood in the Water",
@@ -68,6 +73,11 @@ export default {
         description: "Raises the user's Attack by 4% in battle.",
         name: "Brute Force",
         tier: "common",
+    },
+    ChainsOfKrampus: {
+        description: "While the user is in battle, opposing Animon are bound in chains and can't switch out or run.",
+        name: "Chains of Krampus",
+        tier: "signature",
     },
     ChopChopBody: {
         description: "Physical moves deal half damage to the user.",
@@ -134,6 +144,16 @@ export default {
         name: "Darkness Absorption",
         tier: "signature",
     },
+    DeepCurrent: {
+        description: "The user's Water moves deal 20% more damage.",
+        name: "Deep Current",
+        tier: "signature",
+    },
+    DemonGodsManifestation: {
+        description: "The user's Ice moves deal 20% more damage. Each time it knocks out an opponent, its Sp. Atk rises. It can't be frozen.",
+        name: "Demon God's Manifestation",
+        tier: "signature",
+    },
     DevilForm: {
         description: "At the end of every turn the user survives a hit, its Attack and Defense rise and its Speed falls.",
         name: "Devil Form",
@@ -144,9 +164,19 @@ export default {
         name: "Devour",
         tier: "signature",
     },
+    DiableHeat: {
+        description: "The user's physical moves have a 20% chance to burn the target.",
+        name: "Diable Heat",
+        tier: "signature",
+    },
     DivergentFist: {
         description: "The user's physical moves deal 35% more damage.",
         name: "Divergent Fist",
+        tier: "signature",
+    },
+    DoctorsGrace: {
+        description: "The first time the user knocks out an opponent in a battle, it heals the lowest-HP Animon on its team that hasn't fainted up to 75% of its max HP.",
+        name: "A Doctor's Grace",
         tier: "signature",
     },
     DragonsFear: {
@@ -189,6 +219,11 @@ export default {
         name: "Final Form",
         tier: "signature",
     },
+    FingerBearer: {
+        description: "Each time the user knocks out an opponent, its Attack rises.",
+        name: "Finger Bearer",
+        tier: "signature",
+    },
     Finisher: {
         description: "The user's attacks deal 25% more damage to opponents below a third of their HP.",
         name: "Finisher",
@@ -202,6 +237,11 @@ export default {
     FistOfLove: {
         description: "If the target resists the user's physical move, or is immune to it, the move deals normal damage instead.",
         name: "Fist of Love",
+        tier: "signature",
+    },
+    FrozenHeavens: {
+        description: "Every third turn the user stays in battle, ice falls from the sky and freezes the foe.",
+        name: "Frozen Heavens",
         tier: "signature",
     },
     FullRestriction: {
@@ -264,6 +304,11 @@ export default {
         name: "Hope of the Future",
         tier: "signature",
     },
+    HotAndCold: {
+        description: "After the user uses an Ice move, its next Fire move deals 25% more damage, and after a Fire move, its next Ice move does.",
+        name: "Hot and Cold",
+        tier: "signature",
+    },
     HundredPercentRage: {
         description: "When the user's HP falls to half or below, it flies into a rage and transforms until the battle ends.",
         name: "100% Rage",
@@ -274,6 +319,11 @@ export default {
         name: "Ice Age",
         tier: "signature",
     },
+    IceMakeShield: {
+        description: "Once per battle, the user takes half damage from a super-effective hit.",
+        name: "Ice-Make Shield",
+        tier: "signature",
+    },
     IdleDeathGamble: {
         description: "At the end of each turn, the user rolls for a jackpot, and the odds go up every time it misses. A jackpot fully heals it, then again at the end of the next 3 turns.",
         name: "Idle Death Gamble",
@@ -282,6 +332,11 @@ export default {
     IdleTransfiguration: {
         description: "The user's attacks have a 30% chance to poison the target.",
         name: "Idle Transfiguration",
+        tier: "signature",
+    },
+    InfiniteDream: {
+        description: "The first time the user comes into battle, the opponent falls asleep.",
+        name: "Infinite Dream",
         tier: "signature",
     },
     Infinity: {
@@ -347,6 +402,11 @@ export default {
     Metavision: {
         description: "The same move can't hit the user twice in a row.",
         name: "Metavision",
+        tier: "signature",
+    },
+    Molting: {
+        description: "Once per battle, when the user's HP falls to a quarter or less, it sheds its shell and heals a quarter of its max HP.",
+        name: "Molting",
         tier: "signature",
     },
     MythicalBeastAmber: {
@@ -434,6 +494,16 @@ export default {
         name: "Restructure",
         tier: "signature",
     },
+    Resurrection: {
+        description: "Once per battle, the first hit that would knock the user out brings it back at full HP and raises all its stats.",
+        name: "Resurrection",
+        tier: "signature",
+    },
+    RippleOverdrive: {
+        description: "The user's Fighting and Light moves deal 50% more damage to Dark and Demon types.",
+        name: "Ripple Overdrive",
+        tier: "signature",
+    },
     RubberBody: {
         description: "One in five attacks on the user bounces off and deals no damage.",
         name: "Rubber Body",
@@ -467,6 +537,11 @@ export default {
     SniperKing: {
         description: "The user's special moves never miss and are twice as likely to be critical hits.",
         name: "Sniper King",
+        tier: "signature",
+    },
+    SnowBreathing: {
+        description: "The user's Weapon moves have a 30% chance to give the target frostbite.",
+        name: "Snow Breathing",
         tier: "signature",
     },
     SolarFlare: {
@@ -509,10 +584,20 @@ export default {
         name: "Struggler",
         tier: "signature",
     },
+    SurgeonsRoom: {
+        description: "When the user comes into battle, it opens a ROOM and swaps its stat changes with an opponent's.",
+        name: "Room",
+        tier: "signature",
+    },
     SwiftStride: {
         description: "Raises the user's Speed by 4% in battle.",
         name: "Swift Stride",
         tier: "common",
+    },
+    TenBillionPercent: {
+        description: "The user's status moves never miss, and its moves that raise its own stats raise them one stage more.",
+        name: "10 Billion Percent",
+        tier: "signature",
     },
     TimeRewind: {
         description: "Once per battle, the user undoes the first hit it takes.",
@@ -523,6 +608,21 @@ export default {
         description: "When the user's HP falls to 75% or below, it transforms into its titan until the battle ends.",
         name: "Titan Transformation",
         tier: "signature",
+    },
+    TremblingAxe: {
+        description: "After the user takes a hit, its next Weapon move deals 30% more damage.",
+        name: "Trembling Axe",
+        tier: "signature",
+    },
+    UltimateBeing: {
+        description: "The user can learn every Move Disc. Whenever an opponent raises its own stats, the user gets 1.5 times that boost too.",
+        name: "Ultimate Being",
+        tier: "signature",
+    },
+    Unbreakable: {
+        description: "Once per battle, a hit that would knock the user out from full HP leaves it at 1 HP.",
+        name: "Unbreakable",
+        tier: "rare",
     },
     UnlikelyMiracle: {
         description: "Attacks on the user have a 25% chance to miss. Once per battle, a hit that would knock it out has a 50% chance to leave it at 1 HP.",

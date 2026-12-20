@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { Fragment, createContext, useContext, useState } from "react";
 import dex from "../data/anidex.js";
 
 export const COLORS = {
@@ -89,13 +89,47 @@ export function RankList({ t, title, list }) {
 }
 
 export function MoveTable({ t, rows }) {
+    const [openIdx, setOpenIdx] = useState(null);
     const level = rows[0]?.level !== undefined;
     const cols = [...(level ? ["level"] : []), "name", "type", "category", "power", "accuracy", "pp"];
     return (
         <div className="rh-scroll">
             <table className="rh-table">
                 <thead><tr>{cols.map((c) => <th key={c}>{t(c)}</th>)}</tr></thead>
-                <tbody>{rows.map((m, i) => <tr key={i}>{cols.map((c) => <td key={c}>{(c === "type" || c === "category") && m[c] ? <Tag id={m[c]} /> : c === "name" && m.id ? t("move." + m.id, m.name) : m[c] ?? "—"}</td>)}</tr>)}</tbody>
+                <tbody>
+                    {rows.map((m, i) => {
+                        const isOpen = openIdx === i;
+                        return (
+                            <Fragment key={i}>
+                                <tr
+                                    className={`an-move-row${isOpen ? " is-open" : ""}`}
+                                    onClick={() => setOpenIdx(isOpen ? null : i)}
+                                    aria-expanded={isOpen}
+                                >
+                                    {cols.map((c) => (
+                                        <td key={c}>
+                                            {(c === "type" || c === "category") && m[c] ? (
+                                                <Tag id={m[c]} />
+                                            ) : c === "name" && m.id ? (
+                                                <span className="an-move-name">
+                                                    <span className="an-move-caret" aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+                                                    {t("move." + m.id, m.name)}
+                                                </span>
+                                            ) : (
+                                                m[c] ?? "—"
+                                            )}
+                                        </td>
+                                    ))}
+                                </tr>
+                                {isOpen && (
+                                    <tr className="an-move-desc">
+                                        <td colSpan={cols.length}>{describe(m, t)}</td>
+                                    </tr>
+                                )}
+                            </Fragment>
+                        );
+                    })}
+                </tbody>
             </table>
         </div>
     );

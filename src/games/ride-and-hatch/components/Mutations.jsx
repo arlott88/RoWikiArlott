@@ -13,29 +13,36 @@ export default function Mutations() {
             <Mascota texto={t("mutations.mascot")} />
 
             <div className="rh-main">
-                {MUTATIONS.map((m) => (
-                    <section key={m.id} className="rh-panel" aria-label={m.name}>
-                        <h2>{m.name}</h2>
-                        <dl className="rh-stats rh-stats-row">
-                            <div className="rh-gold-box">
-                                <dt>{t("mutations.multiplier")}</dt>
-                                <dd>×{m.multiplier}</dd>
-                            </div>
-                            <div>
-                                <dt>{t("mutations.obtainedWith")}</dt>
-                                <dd>{t(`item.${m.item}`, { fallback: m.item })}</dd>
-                            </div>
-                            <div>
-                                <dt>{t("mutations.chance")}</dt>
-                                <dd>{formatPercent(m.chance)}</dd>
-                            </div>
-                            <div>
-                                <dt>{t("mutations.price")}</dt>
-                                <dd>{formatMoney(m.price)}</dd>
-                            </div>
-                        </dl>
-                    </section>
-                ))}
+                <section className="rh-panel" aria-label={t("tabs.mutations")}>
+                    <div className="rh-head">
+                        <h2>{t("tabs.mutations")}</h2>
+                        <span className="rh-meta">{MUTATIONS.length}</span>
+                    </div>
+                    <div className="rh-scroll">
+                        <table className="rh-table">
+                            <thead>
+                                <tr>
+                                    <th>{t("tabs.mutations")}</th>
+                                    <th>{t("mutations.multiplier")}</th>
+                                    <th>{t("mutations.obtainedWith")}</th>
+                                    <th>{t("mutations.chance")}</th>
+                                    <th>{t("mutations.price")}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {MUTATIONS.map((m) => (
+                                    <tr key={m.id}>
+                                        <td className="rh-pet">{m.name}</td>
+                                        <td><span className="rh-gold-pill">×{m.multiplier}</span></td>
+                                        <td>{t(`item.${m.item}`, { fallback: m.item })}</td>
+                                        <td>{formatPercent(m.chance)}</td>
+                                        <td>{formatMoney(m.price)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
         </>
     );

@@ -59,8 +59,8 @@ export default function RebirthRequirements() {
                             <button className="rh-chip" onClick={() => setOwned({})}>{t("rebirth.clear")}</button>
                         </div>
                     </div>
-                    <span className="rh-bar-bg" style={{ width: "100%", height: 8, marginBottom: 8 }} aria-hidden="true">
-                        <span className="rh-bar-fill" style={{ width: `${(haveCount / rb.needs.length) * 100}%`, background: "var(--oro)" }} />
+                    <span className="rh-progress-track" aria-hidden="true">
+                        <span className="rh-progress-fill" style={{ width: `${(haveCount / rb.needs.length) * 100}%` }} />
                     </span>
                     <div className="rh-scroll">
                         <table className="rh-table">

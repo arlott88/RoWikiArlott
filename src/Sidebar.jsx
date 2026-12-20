@@ -22,7 +22,7 @@ export default function Sidebar({ activeGame, onSelectGame }) {
                     aria-label={open ? t("sidebar.collapse") : t("sidebar.expand")}
                     title={open ? t("sidebar.hide") : t("sidebar.show")}
                 >
-                    {open ? "◀" : "☰"}
+                    {open ? "‹" : "›"}
                 </button>
             </div>
 

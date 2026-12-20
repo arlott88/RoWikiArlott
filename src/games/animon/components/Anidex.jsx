@@ -2,9 +2,9 @@ import { useContext, useState } from "react";
 import dex, { OBTAIN } from "../data/anidex.js";
 import moves from "../data/moves.js";
 import abilities from "../data/abilities.js";
-import { RANKED, RATING, TIERS } from "../data/rating.js";
+import { RANKED } from "../data/rating.js";
 import { COLOR as TIER_COLOR } from "./TierList.jsx";
-import { COLORS, MoveTable, Panel, RankList, TCtx, Tag, damage, describe, utility } from "./Reference.jsx";
+import { COLORS, MoveTable, Panel, TCtx, Tag } from "./Reference.jsx";
 
 export const STATS = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
 export const total = (a) => STATS.reduce((n, s) => n + a.baseStats[s], 0);
@@ -120,94 +120,30 @@ export default function Anidex({ t, open }) {
                 </div>
                 {!list.length && <p className="rh-empty">{t("empty")}</p>}
                 <div className="an-grid">
-                    {list.map((a) => (
-                        <article key={a.id} className={`an-card${picked.includes(a.id) ? " on" : ""}`}>
-                            <button className="an-open" onClick={() => open(a.id)}>
-                                <Emblem types={a.types} />
-                                <TierBadge id={a.id} />
-                                <span className="rh-meta an-num">{a.section === "anidex" ? `#${a.number}` : t("sec_" + a.section)}</span>
-                                <strong className="an-name">{nm(a)}</strong>
-                                <span className="an-types">{a.types.map((y) => <TypeLabel key={y} id={y} />)}</span>
-                                <span className="an-total">{t("total")} {total(a)}</span>
-                            </button>
-                            <label className="rh-meta an-check"><input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggle(a.id)} /> {t("compare")}</label>
-                        </article>
-                    ))}
+                    {list.map((a) => {
+                        const [main, second = main] = a.types.map((y) => BADGE[y] ?? BADGE.Normal);
+                        return (
+                            <article key={a.id} className={`an-card${picked.includes(a.id) ? " on" : ""}`} style={{ "--a": main[0], "--b": second[0] }}>
+                                <button className="an-open" onClick={() => open(a.id)}>
+                                    <span className="an-card-top">
+                                        <span className="rh-meta an-num">{a.section === "anidex" ? `#${a.number}` : t("sec_" + a.section)}</span>
+                                        <TierBadge id={a.id} />
+                                    </span>
+                                    <Emblem types={a.types} />
+                                    <strong className="an-name">{nm(a)}</strong>
+                                    <span className="an-types">{a.types.map((y) => <TypeLabel key={y} id={y} />)}</span>
+                                    <span className="an-total">{t("total")} <b>{total(a)}</b></span>
+                                </button>
+                                <label className="rh-meta an-check"><input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggle(a.id)} /> {t("compare")}</label>
+                            </article>
+                        );
+                    })}
                 </div>
             </section>
         </>
     );
 }
 
-
-// ---------- Probabilidad de captura (misma fórmula que CatchChance del juego) ----------
-
-const CELLS = [
-    { id: "AniCell", name: "AniCell", mod: 1 },
-    { id: "LightAniCell", name: "Super Cell", mod: 2 },
-    { id: "HeavyAniCell", name: "Elite Cell", mod: 3 },
-    { id: "MaxCell", name: "Max Cell", mod: 2, raid: 90 },
-    { id: "MasterCell", name: "Master Cell", mod: 255 },
-];
-// Cápsulas de tipo: todas dan x3.5 si el Animon tiene ese tipo (si no, x1)
-const TYPE_CELLS = [
-    { id: "PsychicCell", name: "Psychic Cell", type: "Psychic" },
-    { id: "ElectricCell", name: "Electric Cell", type: "Electric" },
-    { id: "ShadowCell", name: "Shadow Cell", type: "Shadow" },
-    { id: "LeafCell", name: "Leaf Cell", type: "Leaf" },
-    { id: "WaterCell", name: "Water Cell", type: "Water" },
-    { id: "DemonCell", name: "Demon Cell", type: "Demon" },
-];
-const HP_STEPS = [100, 50, 25, 10, 1];
-const flo = (x) => Math.floor(x * 4096) / 4096;
-
-// rate = catchRate de la especie, hp = % de vida restante, mod = multiplicador de la cápsula, status = bono de estado
-export function catchChance(rate, hp, mod, status = 1) {
-    const r = Math.min(255, Math.floor(rate ?? 45));
-    const H = 100;
-    const a = Math.max(1, flo(flo(flo((3 * H - 2 * hp) * r * mod) / (3 * H)) * status));
-    if (a >= 255) return 1;
-    const b = Math.floor(65536 / (Math.floor((255 / a) ** 0.1875 * 4096) / 4096));
-    return Math.min(1, (b / 65536) ** 4);
-}
-const pct = (c) => (c >= 1 ? "100%" : c < 0.001 ? "<0.1%" : `${(c * 100).toFixed(c < 0.1 ? 1 : 0)}%`);
-
-function CatchTable({ t, rate, types }) {
-    const [hp, setHp] = useState(50);
-    const [status, setStatus] = useState(1);
-    const cells = [...CELLS.slice(0, 4), ...TYPE_CELLS.filter((c) => types.includes(c.type)).map((c) => ({ ...c, mod: 3.5 })), CELLS[4]];
-    return (
-        <section className="rh-panel">
-            <div className="rh-head"><h2>{t("catchChance", "Probabilidad de captura")}</h2><span className="rh-meta">{t("catchRate")}: {rate}</span></div>
-            <div className="rh-row rh-filters">
-                <label className="rh-meta">{t("catchHp", "Vida restante")}: <b>{hp}%</b>{" "}
-                    <input type="range" min="1" max="100" value={hp} onChange={(e) => setHp(+e.target.value)} />
-                </label>
-                <select className="rh-input an-select" value={status} onChange={(e) => setStatus(+e.target.value)}>
-                    <option value={1}>{t("catchNoStatus", "Sin estado")}</option>
-                    <option value={1.5}>{t("catchAilment", "Parálisis / veneno / quemadura (×1.5)")}</option>
-                    <option value={2.5}>{t("catchSleep", "Dormido / congelado (×2.5)")}</option>
-                </select>
-            </div>
-            <div className="rh-scroll">
-                <table className="rh-table">
-                    <thead><tr><th>{t("catchCell", "Cápsula")}</th><th>×</th>{HP_STEPS.map((h) => <th key={h}>{h}%</th>)}<th>{hp}%</th></tr></thead>
-                    <tbody>
-                    {cells.map((c) => (
-                        <tr key={c.id}>
-                            <td>{c.name}</td>
-                            <td>{c.mod === 255 ? "∞" : c.mod}</td>
-                            {HP_STEPS.map((h) => <td key={h}>{pct(catchChance(rate, h, c.mod, status))}</td>)}
-                            <td className="up">{pct(catchChance(rate, hp, c.mod, status))}</td>
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
-            </div>
-            <p className="rh-meta">{t("catchNote", "Probabilidad de captura al lanzar la cápsula (las 4 sacudidas). Max Cell: tras vencer a un jefe de raid captura el 90 %; fuera de raid funciona como una Super Cell. Las cápsulas de tipo (×3.5) solo aparecen si el Animon tiene ese tipo. Quick, Timer, Dusk, Repeat, Heavy Duty y Reverse no se incluyen.")}</p>
-        </section>
-    );
-}
 
 // ---------- Ficha de cada Animon ----------
 
@@ -217,12 +153,7 @@ const moveById = Object.fromEntries(moves.map((m) => [m.id, m]));
 export function Detail({ t, id, open }) {
     const a = byId[id];
     const rows = a.learnset.map(([level, m]) => ({ ...moveById[m], level }));
-    const unique = [...new Map(rows.map((m) => [m.id, m])).values()];
-    const hits = unique.filter((m) => m.power > 0).sort((x, y) => damage(y, a) - damage(x, a)).slice(0, 4);
-    const tactics = unique.filter((m) => !hits.includes(m) && utility(m) >= 0.3).sort((x, y) => utility(y) - utility(x)).slice(0, 4);
     const ability = abilities[a.ability];
-    const rec = RATING[id];
-    const abil = (k) => ({ name: t("ability." + k, abilities[k].name), desc: t("abilityDesc." + k, abilities[k].description), tier: abilities[k].tier });
     const ways = OBTAIN[id] ?? [];
     const from = dex.filter((x) => x.evolvesTo.some((e) => e.into === id));
     const nm = (x) => t("animon." + x.id, x.name);
@@ -258,58 +189,21 @@ export function Detail({ t, id, open }) {
                     <div className="rh-col">
                         <p><b>{t("ability")}:</b> {ability ? t("ability." + a.ability, ability.name) : a.ability} {ability && <Tag id={ability.tier} label={t("tier_" + ability.tier)} />}<br /><span className="rh-meta">{ability && t("abilityDesc." + a.ability, ability.description)}</span></p>
                         <p>{t("catchRate")}: <b>{a.catchRate}</b><br />{t("baseExp")}: <b>{a.baseExp}</b></p>
-                        <h3>{t("obtain")}</h3>
-                        <ul>
-                            {ways.map((w, i) => <li key={i}>{where(w)}</li>)}
-                            {a.starter && <li>{t("starter")}</li>}
-                        </ul>
-                        {!ways.length && !a.starter && !from.length && <p className="rh-empty">{t("unknown")}</p>}
+                        {(ways.length > 0 || a.starter) && (
+                            <>
+                                <h3>{t("obtain")}</h3>
+                                <ul>
+                                    {ways.map((w, i) => <li key={i}>{where(w)}</li>)}
+                                    {a.starter && <li>{t("starter")}</li>}
+                                </ul>
+                            </>
+                        )}
                         {from.map((x) => <div key={x.id} className="rh-row">{t("evolvesFrom")} {link(x)}</div>)}
                         {a.evolvesTo.map((e) => byId[e.into] && <div key={e.into} className="rh-row">{t("evolvesTo")} {link(byId[e.into])}<span className="rh-meta">{how(e)}</span></div>)}
                     </div>
                 </div>
             </section>
-            <CatchTable t={t} rate={a.catchRate} types={a.types} />
-            <section className="rh-panel">
-                <div className="rh-head"><h2>{t("recommended")}</h2></div>
-                <div className="rh-cols">
-                    <div className="rh-col">
-                        {ability?.tier === "signature" && (
-                            <>
-                                <h3>{t("exclusiveAbility")}</h3>
-                                <p><b>{abil(a.ability).name}</b> <Tag id="signature" label={t("tier_signature")} /><span className="an-desc">{abil(a.ability).desc}</span></p>
-                            </>
-                        )}
-                        <h3>{t("recAbilities")}</h3>
-                        <ol className="an-top">
-                            {rec.picks.map((k) => (
-                                <li key={k}><b>{abil(k).name}</b><Tag id={abil(k).tier} label={t("tier_" + abil(k).tier)} /><span className="an-desc">{abil(k).desc}</span></li>
-                            ))}
-                        </ol>
-                        <p className="rh-meta">{t("recAbilitiesNote")}</p>
-                    </div>
-                    <div className="rh-col">
-                        <h3>{t("recMoves")}</h3>
-                        <ol className="an-top">
-                            {rec.set.map((m) => (
-                                <li key={m.id}>
-                                    <b>{t("move." + m.id, m.name)}</b><TypeLabel id={m.type} />
-                                    {m.power > 0 && <span className="rh-meta an-desc">{t("power")} {m.power} · {t("accuracy")} {m.accuracy ?? 100}%</span>}
-                                    <span className="an-desc">{describe(m, t)}</span>
-                                </li>
-                            ))}
-                        </ol>
-                    </div>
-                </div>
-            </section>
-            <div className="an-moves">
-                <Panel t={t} title="moves"><MoveTable t={t} rows={rows} /></Panel>
-                <section className="rh-panel">
-                    <div className="rh-head"><h2>{t("useful")}</h2></div>
-                    <RankList t={t} title="bestDamage" list={hits} />
-                    <RankList t={t} title="bestUtility" list={tactics} />
-                </section>
-            </div>
+            <Panel t={t} title="moves"><MoveTable t={t} rows={rows} /></Panel>
         </>
     );
 }

@@ -57,7 +57,7 @@ export default function EggCalculator() {
                     {/* 1 · Selección de huevo */}
                     <div className="rh-col">
                         <div className="rh-head">
-                            <h2 id="h-huevo">{t("eggs.choose")}</h2>
+                            <h2 id="h-huevo">1 · {t("eggs.choose")}</h2>
                             <input className="rh-input rh-grow" type="search" placeholder={t("eggs.search")}
                                    value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("eggs.searchLabel")} />
                         </div>
@@ -77,7 +77,7 @@ export default function EggCalculator() {
                     {/* 2 · Suerte */}
                     <div className="rh-col">
                         <div className="rh-head">
-                            <h2 id="h-suerte">{t("eggs.luck")}</h2>
+                            <h2 id="h-suerte">2 · {t("eggs.luck")}</h2>
                             <select className="rh-input rh-auto rh-gold-box" value={rebirth} onChange={(e) => changeRebirth(Number(e.target.value))} aria-label="Rebirth">
                                 {ECONOMY.luckCaps.map((c, i) => (
                                     <option key={i} value={i}>{t("eggs.luckOption", { i, c, mult: formatMultiplier(ECONOMY.multipliersByRebirth[i]) })}</option>
@@ -87,7 +87,7 @@ export default function EggCalculator() {
                         <div className="rh-row rh-luckrow">
                             <span id="lbl-suerte" className="rh-gold-pill">{t("eggs.level", { luck, cap })}</span>
                             <input type="range" min={1} max={cap} value={luck} onChange={(e) => setLuckSafe(e.target.value)} aria-labelledby="lbl-suerte" />
-                            <input className="rh-input rh-num rh-gold-box" type="number" min={1} max={cap} value={luck}
+                            <input className="rh-input rh-num" type="number" min={1} max={cap} value={luck}
                                    onChange={(e) => setLuckSafe(e.target.value)} aria-label={t("eggs.levelLabel")} />
                         </div>
                         <div className="rh-row">
