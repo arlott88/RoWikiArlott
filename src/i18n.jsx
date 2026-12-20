@@ -35,7 +35,7 @@ const files = import.meta.glob("./**/i18n/*.json", { eager: true, import: "defau
 const findFile = (game, lang) =>
     files[Object.keys(files).find((path) => path.endsWith(`/${game}/i18n/${lang}.json`))];
 
-const LanguageContext = createContext(null);
+export const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
     const [lang, setLang] = useState(() => localStorage.getItem("lang") || "es");

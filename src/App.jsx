@@ -6,6 +6,18 @@ import RideApp from "./games/ride-and-hatch/RideApp.jsx";
 import { LanguageSelector } from "./i18n.jsx";
 import AnimonApp from "./games/animon/AnimonApp.jsx";
 import LastUpdate from "./components/LastUpdate.jsx";
+import GameGuide from "./components/GameGuide.jsx";
+import LegalPage from "./components/LegalPage.jsx";
+import Footer from "./components/Footer.jsx";
+
+const LEGAL_ROUTES = new Set(["privacidad", "terminos", "contacto"]);
+const GAME_ROUTES = new Set(["ride", "animon"]);
+
+function routeFromPath() {
+    const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
+    if (LEGAL_ROUTES.has(path) || GAME_ROUTES.has(path)) return path;
+    return "ride";
+}
 
 // Fecha (AAAA-MM-DD) de la última actualización de cada juego.
 // Sale automáticamente del último commit de su carpeta (ver vite.config.js);
@@ -16,21 +28,18 @@ const LAST_UPDATES = {
 };
 
 export default function App() {
-    const [activeGame, setActiveGame] = useState(() => {
-        const path = window.location.pathname.replace("/", "");
-        return path || "ride";
-    });
+    const [route, setRoute] = useState(routeFromPath);
+    const isLegal = LEGAL_ROUTES.has(route);
+    const activeGame = isLegal ? "ride" : route;
 
-    function handleSelectGame(gameId) {
-        setActiveGame(gameId);
-        window.history.pushState({}, "", `/${gameId}`);
+    function navigate(nextRoute) {
+        setRoute(nextRoute);
+        window.history.pushState({}, "", `/${nextRoute}`);
+        window.scrollTo(0, 0);
     }
 
     useEffect(() => {
-        const onPopState = () => {
-            const path = window.location.pathname.replace("/", "");
-            setActiveGame(path || "ride");
-        };
+        const onPopState = () => setRoute(routeFromPath());
 
         window.addEventListener("popstate", onPopState);
         return () => window.removeEventListener("popstate", onPopState);
@@ -38,16 +47,25 @@ export default function App() {
 
     return (
         <div className="rw-shell" data-game={activeGame}>
-            <Sidebar activeGame={activeGame} onSelectGame={handleSelectGame} />
+            <Sidebar activeGame={isLegal ? "" : activeGame} onSelectGame={navigate} />
 
             <main className="rw-content">
                 <div className="rw-topbar">
-                    <LastUpdate date={LAST_UPDATES[activeGame]} />
+                    <LastUpdate date={isLegal ? null : LAST_UPDATES[activeGame]} />
                     <LanguageSelector />
                 </div>
 
-                {activeGame === "ride" && <RideApp />}
-                {activeGame === "animon" && <AnimonApp />}
+                {isLegal ? (
+                    <LegalPage page={route} onBack={() => navigate("ride")} />
+                ) : (
+                    <>
+                        {activeGame === "ride" && <RideApp />}
+                        {activeGame === "animon" && <AnimonApp />}
+                        <GameGuide game={activeGame} />
+                    </>
+                )}
+
+                <Footer onNavigate={navigate} />
             </main>
 
             <Analytics />
