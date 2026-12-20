@@ -4,11 +4,15 @@ import { execSync } from "node:child_process";
 
 const git = (cmd) => execSync(`git ${cmd}`, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
 
-// Fecha (AAAA-MM-DD) del último commit que tocó una carpeta.
-// Devuelve null si no se puede saber (sin git o clon superficial); entonces cada juego usa su fecha de respaldo.
+// Fecha (AAAA-MM-DD) del último cambio en una carpeta (incluye cambios locales sin commit).
+// Devuelve null si no se puede saber (sin git o historial insuficiente); entonces cada juego usa su fecha de respaldo.
 function lastCommitDate(dir) {
   try {
-    if (git("rev-parse --is-shallow-repository") === "true") return null;
+    if (git(`status --porcelain -- ${dir}`)) {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
     return git(`log -1 --format=%cs -- ${dir}`) || null;
   } catch {
     return null;

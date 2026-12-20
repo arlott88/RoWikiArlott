@@ -11,8 +11,8 @@ import LastUpdate from "./components/LastUpdate.jsx";
 // Sale automáticamente del último commit de su carpeta (ver vite.config.js);
 // si no se puede leer (sin git / clon superficial) se usa la fecha de respaldo.
 const LAST_UPDATES = {
-    ride: __LAST_UPDATE_RIDE__ ?? "2026-12-13",
-    animon: __LAST_UPDATE_ANIMON__ ?? "2026-12-15",
+    ride: __LAST_UPDATE_RIDE__ ?? "2026-12-20",
+    animon: __LAST_UPDATE_ANIMON__ ?? "2026-12-20",
 };
 
 export default function App() {
