@@ -42,74 +42,74 @@ const META = {
         ride: {
             wiki: {
                 title: "Pets de Ride and Hatch — Ingresos, rareza y velocidad",
-                description: "Lista completa de los 56 pets de Ride and Hatch con rareza, bioma, huevo, ingreso base por segundo, ingreso al año 100 y velocidad de montura.",
+                description: "Lista completa de los 56 pets de Ride and Hatch (Roblox) con rareza, bioma, huevo, ingreso base por segundo, ingreso al año 100 y velocidad de montura.",
                 h1: "Wiki de Pets de Ride and Hatch",
             },
             mutations: {
                 title: "Mutaciones de Ride and Hatch — Primordial y su multiplicador",
-                description: "Consulta la mutación Primordial de Ride and Hatch: multiplicador de ingresos ×1.5, cómo se consigue con la Piedra Primordial, probabilidad y precio.",
+                description: "Consulta la mutación Primordial de Ride and Hatch (Roblox): multiplicador de ingresos ×1.5, cómo se consigue con la Piedra Primordial, probabilidad y precio.",
                 h1: "Mutaciones de Ride and Hatch",
             },
             eggs: {
                 title: "Huevos de Ride and Hatch — Calculadora de probabilidades",
-                description: "Calcula las probabilidades reales de eclosión de cada huevo de Ride and Hatch según tu nivel de Suerte, tu Rebirth y los boosts de evento activos.",
+                description: "Calcula las probabilidades reales de eclosión de cada huevo de Ride and Hatch (Roblox) según tu nivel de Suerte, tu Rebirth y los boosts de evento activos.",
                 h1: "Calculadora de huevos de Ride and Hatch",
             },
             compare: {
                 title: "Comparador de Pets de Ride and Hatch — Dinero por segundo",
-                description: "Compara dos mascotas de Ride and Hatch por dinero por segundo combinando tamaño, edad, mutación y multiplicador de Rebirth para ver cuál rinde más.",
+                description: "Compara dos mascotas de Ride and Hatch (Roblox) por dinero por segundo combinando tamaño, edad, mutación y multiplicador de Rebirth para ver cuál rinde más.",
                 h1: "Comparador de pets de Ride and Hatch",
             },
             rebirths: {
                 title: "Rebirths de Ride and Hatch — Requisitos y multiplicadores",
-                description: "Guía de Rebirths de Ride and Hatch: costo en dinero, pets requeridos de cada bioma, multiplicador de ingresos, capacidad y suerte máxima por Rebirth.",
+                description: "Guía de Rebirths de Ride and Hatch (Roblox): costo en dinero, pets requeridos de cada bioma, multiplicador de ingresos, capacidad y suerte máxima por Rebirth.",
                 h1: "Rebirths de Ride and Hatch",
             },
         },
         animon: {
             dex: {
                 title: "Anidex de Animon — 185 Animon con stats, tipos y evoluciones",
-                description: "Explora el Anidex completo de Animon: 185 fichas con estadísticas base, tipos, habilidades, evoluciones, learnset y formas de conseguirlos.",
+                description: "Explora el Anidex completo de Animon (Roblox): 185 fichas con estadísticas base, tipos, habilidades, evoluciones, learnset y formas de conseguirlos.",
                 h1: "Anidex de Animon",
             },
             abilities: {
                 title: "Habilidades de Animon — Lista por rareza y probabilidad",
-                description: "Todas las habilidades de Animon ordenadas por rareza (común, rara, épica, legendaria, signature y secreta), con su efecto y probabilidad al girar.",
+                description: "Todas las habilidades de Animon (Roblox) ordenadas por rareza (común, rara, épica, legendaria, signature y secreta), con su efecto y probabilidad al girar.",
                 h1: "Habilidades de Animon",
             },
             types: {
                 title: "Tipos de Animon — Fortalezas, debilidades y resistencias",
-                description: "Tabla de tipos de Animon con las fortalezas ×2, debilidades ×0.5 y resistencias de cada tipo para preparar equipos y counters en raids.",
+                description: "Tabla de tipos de Animon (Roblox) con las fortalezas ×2, debilidades ×0.5 y resistencias de cada tipo para preparar equipos y counters en raids.",
                 h1: "Tipos de Animon",
             },
             raids: {
                 title: "Jefes de Raid de Animon — Mecánicas, tipos y counters",
-                description: "Guía de Jefes de Raid de Animon: tótems, raids de evento y jefes de mundo con sus mecánicas, tipos recomendados ×4 y ×2 y los mejores Animon para cada uno.",
+                description: "Guía de Jefes de Raid de Animon (Roblox): tótems, raids de evento y jefes de mundo con mecánicas, tipos recomendados ×4 y ×2 y los mejores Animon.",
                 h1: "Jefes de Raid de Animon",
             },
             breed: {
                 title: "Crianza de Animon — Calculadora de IVs y árbol de cría",
-                description: "Calculadora de crianza de Animon: compara los IV de dos padres y la cría, descubre a cuál reemplazar y guarda tus mejores parejas en el árbol de cría.",
+                description: "Calculadora de crianza de Animon (Roblox): compara los IV de dos padres y la cría, descubre a cuál reemplazar y guarda tus mejores parejas en el árbol de cría.",
                 h1: "Crianza de Animon",
             },
             nature: {
                 title: "Calculadora de Naturaleza de Animon — Dedúcela por sus stats",
-                description: "Calculadora de naturaleza de Animon: introduce nivel, IV y estadísticas de tu Animon para deducir su naturaleza y ver los resultados posibles.",
+                description: "Calculadora de naturaleza de Animon (Roblox): introduce nivel, IV y estadísticas de tu Animon para deducir su naturaleza y ver los resultados posibles.",
                 h1: "Calculadora de naturaleza de Animon",
             },
             versus: {
                 title: "Comparador de Animon — Stats reales con IV, EV y naturaleza",
-                description: "Compara dos Animon con sus IV, EV, nivel y naturaleza reales para ver cuál tiene mejores estadísticas en combate antes de criarlos o entrenarlos.",
+                description: "Compara dos Animon (Roblox) con sus IV, EV, nivel y naturaleza reales para ver cuál tiene mejores estadísticas en combate antes de criarlos o entrenarlos.",
                 h1: "Comparador de Animon",
             },
             EVs: {
                 title: "EVs de Animon — Cuántos EV da cada Animon al derrotarlo",
-                description: "Consulta cuántos EVs otorga cada Animon de Animon al ser derrotado, filtrables por estadística: PS, Ataque, Defensa, At. especial, Def. especial y Velocidad.",
+                description: "Consulta cuántos EVs otorga cada Animon de Animon (Roblox) al ser derrotado, filtrable por PS, Ataque, Defensa, At. especial, Def. especial y Velocidad.",
                 h1: "EVs de Animon",
             },
             tierlist: {
                 title: "Tier List de Animon — Ranking por rendimiento y stats",
-                description: "Tier list de Animon con los 185 Animon clasificados de SSS a F según estadísticas base, habilidad, movimientos, sinergia y cobertura de tipos.",
+                description: "Tier list de Animon (Roblox) con los 185 Animon clasificados de SSS a F según estadísticas base, habilidad, movimientos, sinergia y cobertura de tipos.",
                 h1: "Tier List de Animon",
             },
         },
@@ -145,74 +145,74 @@ const META = {
         ride: {
             wiki: {
                 title: "Ride and Hatch Pet Wiki — Income, rarity and speed",
-                description: "Full list of all 56 Ride and Hatch pets with rarity, biome, egg, base income per second, year 100 income and mount speed.",
+                description: "Full list of all 56 Ride and Hatch pets in Roblox with rarity, biome, egg, base income per second, year 100 income and mount speed.",
                 h1: "Ride and Hatch Pet Wiki",
             },
             mutations: {
                 title: "Ride and Hatch Mutations — Primordial multiplier and price",
-                description: "Check the Primordial mutation in Ride and Hatch: ×1.5 income multiplier, how to get it with a Primordial Stone, success chance and price.",
+                description: "Check the Primordial mutation in Ride and Hatch on Roblox: ×1.5 income multiplier, how to get it with a Primordial Stone, success chance and price.",
                 h1: "Ride and Hatch Mutations",
             },
             eggs: {
                 title: "Ride and Hatch Egg Calculator — Hatch odds and Luck",
-                description: "Calculate real hatch odds for every Ride and Hatch egg based on your Luck level, Rebirth cap and active event boosts.",
+                description: "Calculate real hatch odds for every Ride and Hatch egg in Roblox based on your Luck level, Rebirth cap and active event boosts.",
                 h1: "Ride and Hatch Egg Calculator",
             },
             compare: {
                 title: "Ride and Hatch Pet Comparator — Money per second",
-                description: "Compare two Ride and Hatch pets by money per second using size, age, mutation and Rebirth multiplier to see which one earns more.",
+                description: "Compare two Ride and Hatch pets in Roblox by money per second using size, age, mutation and Rebirth multiplier to see which one earns more.",
                 h1: "Ride and Hatch Pet Comparator",
             },
             rebirths: {
                 title: "Ride and Hatch Rebirths — Costs and multipliers",
-                description: "Ride and Hatch Rebirth guide: money cost, required pets from each biome, income multiplier, pet capacity and max Luck per Rebirth.",
+                description: "Ride and Hatch Rebirth guide for Roblox: money cost, required pets from each biome, income multiplier, pet capacity and max Luck per Rebirth.",
                 h1: "Ride and Hatch Rebirths",
             },
         },
         animon: {
             dex: {
                 title: "Animon Anidex — 185 Animon with stats, types, evolutions",
-                description: "Browse the complete Animon Anidex: 185 entries with base stats, types, abilities, evolutions, learnset and where to find each Animon.",
+                description: "Browse the complete Animon Anidex on Roblox: 185 entries with base stats, types, abilities, evolutions, learnset and where to find each Animon.",
                 h1: "Animon Anidex",
             },
             abilities: {
                 title: "Animon Abilities — Full list by rarity and roll chance",
-                description: "Every Animon ability sorted by rarity (common, uncommon, rare, epic, legendary, signature and secret) with its effect and roll chance.",
+                description: "Every Animon ability on Roblox sorted by rarity (common, uncommon, rare, epic, legendary, signature and secret) with its effect and roll chance.",
                 h1: "Animon Abilities",
             },
             types: {
                 title: "Animon Types — Strengths, weaknesses and resistances",
-                description: "Animon type chart with ×2 strengths, ×0.5 weaknesses and resistances for every type to build better teams and raid counters.",
+                description: "Animon type chart for Roblox with ×2 strengths, ×0.5 weaknesses and resistances for every type to build better teams and raid counters.",
                 h1: "Animon Types",
             },
             raids: {
                 title: "Animon Raid Bosses — Mechanics, best types and counters",
-                description: "Animon Raid Boss guide: totems, event raids and world bosses with their mechanics, recommended ×4 and ×2 types and the best Animon to use.",
+                description: "Animon Raid Boss guide for Roblox: totems, event raids and world bosses with their mechanics, recommended ×4 and ×2 types and the best Animon to use.",
                 h1: "Animon Raid Bosses",
             },
             breed: {
                 title: "Animon Breeding — IV calculator and breeding tree",
-                description: "Animon breeding calculator: compare the IVs of two parents and their baby, see which parent to replace and save your best pairs in the breeding tree.",
+                description: "Animon breeding calculator for Roblox: compare the IVs of two parents and their baby, see which parent to replace and save your best pairs in the breeding tree.",
                 h1: "Animon Breeding",
             },
             nature: {
                 title: "Animon Nature Calculator — Find your Animon's nature",
-                description: "Animon nature calculator: enter your Animon's level, IVs and stats to work out its nature and see every possible result.",
+                description: "Animon nature calculator for Roblox: enter your Animon's level, IVs and stats to work out its nature and see every possible result.",
                 h1: "Animon Nature Calculator",
             },
             versus: {
                 title: "Animon Compare Builds — Real stats with IVs, EVs and nature",
-                description: "Compare two Animon with real IVs, EVs, level and nature to see which one has the better battle stats before you breed or train them.",
+                description: "Compare two Animon on Roblox with real IVs, EVs, level and nature to see which one has the better battle stats before you breed or train them.",
                 h1: "Animon Compare Builds",
             },
             EVs: {
                 title: "Animon EVs — EV yield for every Animon",
-                description: "See how many EVs each Animon grants when defeated, filterable by stat: HP, Attack, Defense, Sp. Attack, Sp. Defense and Speed.",
+                description: "See how many EVs each Animon grants on Roblox when defeated, filterable by stat: HP, Attack, Defense, Sp. Attack, Sp. Defense and Speed.",
                 h1: "Animon EVs",
             },
             tierlist: {
                 title: "Animon Tier List — Rankings by performance and stats",
-                description: "Animon tier list ranking all 185 Animon from SSS to F by base stats, ability, movepool, synergy and type coverage.",
+                description: "Animon tier list for Roblox ranking all 185 Animon from SSS to F by base stats, ability, movepool, synergy and type coverage.",
                 h1: "Animon Tier List",
             },
         },
@@ -285,8 +285,14 @@ const jsonLdFaq = (game, lang) => {
 };
 
 const GAME_ABOUT = {
-    es: { ride: { "@type": "VideoGame", name: "Ride and Hatch" }, animon: { "@type": "VideoGame", name: "Animon" } },
-    en: { ride: { "@type": "VideoGame", name: "Ride and Hatch" }, animon: { "@type": "VideoGame", name: "Animon" } },
+    es: {
+        ride: { "@type": "VideoGame", name: "Ride and Hatch", gamePlatform: "Roblox" },
+        animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
+    },
+    en: {
+        ride: { "@type": "VideoGame", name: "Ride and Hatch", gamePlatform: "Roblox" },
+        animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
+    },
 };
 
 function animonDetailMeta(route) {
