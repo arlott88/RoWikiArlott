@@ -1,4 +1,7 @@
-import { createContext, useContext, useState } from "react";
+/* oxlint-disable react/only-export-components */
+import React, { createContext, useContext, useEffect } from "react";
+import { Link, useRouter } from "./router.jsx";
+import { DEFAULT_LANG, homePath, pathForRoute } from "./routes.js";
 
 // Textos comunes a toda la web
 const SHARED = {
@@ -32,24 +35,46 @@ const SHARED = {
 const files = import.meta.glob("./**/i18n/*.json", { eager: true, import: "default" });
 
 // Busca el JSON de un juego sin importar en qué subcarpeta esté
-const findFile = (game, lang) =>
-    files[Object.keys(files).find((path) => path.endsWith(`/${game}/i18n/${lang}.json`))];
+const findFile = (game, lang) => {
+    if (!game) return undefined;
+    const key = Object.keys(files).find((path) => path.endsWith(`/${game}/i18n/${lang}.json`));
+    return key ? files[key] : undefined;
+};
 
 export const LanguageContext = createContext(null);
 
-export function LanguageProvider({ children }) {
-    const [lang, setLang] = useState(() => localStorage.getItem("lang") || "es");
+export function LanguageProvider({ children, initialLang = DEFAULT_LANG }) {
+    const router = useRouter();
+    const lang = router?.lang ?? initialLang;
 
-    const change = (value) => {
-        localStorage.setItem("lang", value);
-        setLang(value);
+    const setLang = (value) => {
+        if (!router?.route || router.route.kind === "not-found") {
+            router?.navigate?.(homePath(value));
+            return;
+        }
+        router.navigate(pathForRoute(router.route, value));
     };
 
-    return <LanguageContext.Provider value={{ lang, setLang: change }}>{children}</LanguageContext.Provider>;
+    // Guarda la preferencia local (la URL sigue mandando sobre el idioma).
+    useEffect(() => {
+        try {
+            localStorage.setItem("lang", lang);
+        } catch {
+            // sin almacenamiento disponible
+        }
+    }, [lang]);
+
+    return <LanguageContext.Provider value={{ lang, setLang }}>{children}</LanguageContext.Provider>;
+}
+
+export function useLang() {
+    const ctx = useContext(LanguageContext);
+    const router = useRouter();
+    return ctx?.lang ?? router.lang ?? DEFAULT_LANG;
 }
 
 export function useT(game) {
-    const { lang } = useContext(LanguageContext);
+    const { lang } = useContext(LanguageContext) ?? { lang: DEFAULT_LANG };
 
     return (key, vars = {}) => {
         const text = findFile(game, lang)?.[key]
@@ -62,20 +87,26 @@ export function useT(game) {
 }
 
 export function LanguageSelector() {
-    const { lang, setLang } = useContext(LanguageContext);
+    const router = useRouter();
+    const { lang } = router;
+    const swap = (target) =>
+        router.route && router.route.kind !== "not-found"
+            ? pathForRoute(router.route, target)
+            : homePath(target);
 
     return (
         <div className="rw-lang" role="group" aria-label="Idioma / Language">
             {[["es", "Español"], ["en", "English"]].map(([id, label]) => (
-                <button
+                <Link
                     key={id}
-                    type="button"
+                    to={swap(id)}
                     className={`rw-lang-btn ${lang === id ? "on" : ""}`}
-                    aria-pressed={lang === id}
-                    onClick={() => setLang(id)}
+                    lang={id}
+                    hrefLang={id}
+                    aria-current={lang === id ? "page" : undefined}
                 >
                     {label}
-                </button>
+                </Link>
             ))}
         </div>
     );

@@ -1,14 +1,17 @@
 import { useContext } from "react";
 import { LanguageContext } from "../i18n.jsx";
+import { Link } from "../router.jsx";
+import { legalPath } from "../routes.js";
 
-export default function Footer({ onNavigate }) {
+const LINKS = [
+    ["privacidad", "Privacy", "Privacidad"],
+    ["terminos", "Terms & Conditions", "Términos y Condiciones"],
+    ["contacto", "About & Contact", "Acerca de / Contacto"],
+];
+
+export default function Footer() {
     const { lang } = useContext(LanguageContext);
     const isEn = lang === "en";
-
-    const go = (e, route) => {
-        e.preventDefault();
-        onNavigate(route);
-    };
 
     return (
         <footer className="rw-footer rh-wrap">
@@ -18,15 +21,11 @@ export default function Footer({ onNavigate }) {
                     : "RoWikiArlott es un fan-site no oficial y no está afiliado con Roblox ni con los desarrolladores de los juegos."}
             </p>
             <nav className="rw-footer-links" aria-label={isEn ? "Legal and contact" : "Legal y contacto"}>
-                <a href="/privacidad" onClick={(e) => go(e, "privacidad")}>
-                    {isEn ? "Privacy" : "Privacidad"}
-                </a>
-                <a href="/terminos" onClick={(e) => go(e, "terminos")}>
-                    {isEn ? "Terms & Conditions" : "Términos y Condiciones"}
-                </a>
-                <a href="/contacto" onClick={(e) => go(e, "contacto")}>
-                    {isEn ? "About & Contact" : "Acerca de / Contacto"}
-                </a>
+                {LINKS.map(([page, en, es]) => (
+                    <Link key={page} to={legalPath(lang, page)}>
+                        {isEn ? en : es}
+                    </Link>
+                ))}
             </nav>
         </footer>
     );

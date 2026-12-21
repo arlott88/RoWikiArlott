@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { Link, useLang } from "../../../router.jsx";
+import { animonDetailPath } from "../../../routes.js";
 import { RANKED, TIERS } from "../data/rating.js";
 import { BADGE } from "./Anidex.jsx";
 
 export const COLOR = { SSS: "#ff4d6d", SS: "#ff7a33", S: "#ffb627", A: "#e6e04a", B: "#6edc7d", C: "#46c8ff", D: "#8c8cff", F: "#a8a29a" };
 
-export default function TierList({ t, open }) {
+export default function TierList({ t }) {
+    const lang = useLang();
     const [finals, setFinals] = useState(false);
     const [q, setQ] = useState("");
     const nm = (a) => t("animon." + a.id, a.name);
@@ -25,18 +28,18 @@ export default function TierList({ t, open }) {
                         {list.filter((r) => r.tier === tier).map((r) => {
                             const [tc, path] = BADGE[r.a.types[0]] ?? BADGE.Normal;
                             return (
-                                <button
+                                <Link
                                     key={r.a.id}
                                     className="rh-chip an-tl-chip"
                                     style={{ "--tc": tc }}
                                     title={`${t("total")} ${r.stats} · ${r.points.toFixed(1)} pts`}
-                                    onClick={() => open(r.a.id)}
+                                    to={animonDetailPath(lang, r.a)}
                                 >
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <path d={path} />
                                     </svg>
                                     <span>{nm(r.a)}</span>
-                                </button>
+                                </Link>
                             );
                         })}
                     </div>

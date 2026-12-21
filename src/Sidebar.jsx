@@ -1,19 +1,22 @@
 import React, { useState } from "react";
 import { GAMES } from "./data/gamesList.js";
 import { useT } from "./i18n.jsx";
+import { Link, useLang } from "./router.jsx";
+import { animonPath, homePath, ridePath } from "./routes.js";
 import GameLogo, { hasLogo } from "./components/GameLogo.jsx";
 
-export default function Sidebar({ activeGame, onSelectGame }) {
+export default function Sidebar({ activeGame }) {
     const [open, setOpen] = useState(true);
     const t = useT();
+    const lang = useLang();
 
     return (
         <aside className={`rw-sidebar ${open ? "is-open" : "is-closed"}`}>
             <div className="rw-sidebar-top">
                 {open && (
-                    <span className="rh-logo">
+                    <Link className="rh-logo" to={homePath(lang)} title={t("sidebar.home", { fallback: "RoWikiArlott" })}>
                         RoWiki<b>Arlott</b>
-                    </span>
+                    </Link>
                 )}
                 <button
                     type="button"
@@ -32,14 +35,15 @@ export default function Sidebar({ activeGame, onSelectGame }) {
                     const isActive = activeGame === game.id;
                     const name = t(`game.${game.id}.name`, { fallback: game.name });
                     const tag = t(`game.${game.id}.tag`, { fallback: game.tag });
+                    const to = game.id === "animon" ? animonPath(lang) : ridePath(lang);
 
                     return (
-                        <button
+                        <Link
                             key={game.id}
-                            type="button"
+                            to={to}
                             className={`rw-game-btn ${isActive ? "on" : ""}`}
-                            onClick={() => onSelectGame(game.id)}
                             title={name}
+                            aria-current={isActive ? "page" : undefined}
                         >
                             {(!open || !hasLogo(game.id)) && <span className="rw-game-dot" style={{ background: game.accent }} />}
                             {open && (
@@ -52,7 +56,7 @@ export default function Sidebar({ activeGame, onSelectGame }) {
                                     <small>{tag}</small>
                                 </span>
                             )}
-                        </button>
+                        </Link>
                     );
                 })}
             </nav>

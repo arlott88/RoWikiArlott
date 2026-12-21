@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link, useLang } from "../../../router.jsx";
+import { animonDetailPath } from "../../../routes.js";
 import abilities from "../data/abilities.js";
 import dex from "../data/anidex.js";
 import { COLORS, Panel, Tag, match } from "./Reference.jsx";
@@ -7,7 +9,8 @@ import { COLORS, Panel, Tag, match } from "./Reference.jsx";
 const ROLL = { common: 49.9633, uncommon: 32.72, rare: 12, epic: 5, legendary: 0.25, signature: 0.0667, secret: 0 };
 const pct = (n) => `${Number(n.toFixed(n < 1 ? 4 : 2))}%`;
 
-export default function Abilities({ t, open }) {
+export default function Abilities({ t }) {
+    const lang = useLang();
     const [q, setQ] = useState("");
     const [tier, setTier] = useState("");
     const ab = (k, a) => t("ability." + k, a.name);
@@ -53,7 +56,7 @@ export default function Abilities({ t, open }) {
                                 {owners.length > 0 && (
                                     <div className="rh-chips">
                                         <span className="rh-meta">{t("belongsTo")}</span>
-                                        {owners.map((x) => <button key={x.id} className="rh-chip an-chip" onClick={() => open(x.id)}>{an(x)}</button>)}
+                                        {owners.map((x) => <Link key={x.id} className="rh-chip an-chip" to={animonDetailPath(lang, x)}>{an(x)}</Link>)}
                                     </div>
                                 )}
                             </article>

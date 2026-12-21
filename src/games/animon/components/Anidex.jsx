@@ -1,4 +1,6 @@
 import { useContext, useState } from "react";
+import { Link, useLang } from "../../../router.jsx";
+import { animonDetailPath, animonPath } from "../../../routes.js";
 import dex, { OBTAIN } from "../data/anidex.js";
 import moves from "../data/moves.js";
 import abilities from "../data/abilities.js";
@@ -77,7 +79,8 @@ function Emblem({ types }) {
     );
 }
 
-export default function Anidex({ t, open }) {
+export default function Anidex({ t }) {
+    const lang = useLang();
     const [q, setQ] = useState("");
     const [type, setType] = useState("");
     const [section, setSection] = useState("");
@@ -133,16 +136,16 @@ export default function Anidex({ t, open }) {
                         const [main, second = main] = a.types.map((y) => BADGE[y] ?? BADGE.Normal);
                         return (
                             <article key={a.id} className={`an-card${picked.includes(a.id) ? " on" : ""}`} style={{ "--a": main[0], "--b": second[0] }}>
-                                <button className="an-open" onClick={() => open(a.id)}>
+                                <Link className="an-open" to={animonDetailPath(lang, a)}>
                                     <span className="an-card-top">
-                                        <span className="rh-meta an-num">{a.section === "anidex" ? `#${a.number}` : t("sec_" + a.section)}</span>
+                                        <span className="rh-meta an-num">{a.section === "anidex" ? `#${a.number ?? a.id}` : t("sec_" + a.section)}</span>
                                         <TierBadge id={a.id} />
                                     </span>
                                     <Emblem types={a.types} />
                                     <strong className="an-name">{nm(a)}</strong>
                                     <span className="an-types">{a.types.map((y) => <TypeLabel key={y} id={y} />)}</span>
                                     <span className="an-total">{t("total")} <b>{total(a)}</b></span>
-                                </button>
+                                </Link>
                                 <label className="rh-meta an-check"><input type="checkbox" checked={picked.includes(a.id)} onChange={() => toggle(a.id)} /> {t("compare")}</label>
                             </article>
                         );
@@ -159,14 +162,15 @@ export default function Anidex({ t, open }) {
 const byId = Object.fromEntries(dex.map((a) => [a.id, a]));
 const moveById = Object.fromEntries(moves.map((m) => [m.id, m]));
 
-export function Detail({ t, id, open }) {
+export function Detail({ t, id }) {
+    const lang = useLang();
     const a = byId[id];
     const rows = a.learnset.map(([level, m]) => ({ ...moveById[m], level }));
     const ability = abilities[a.ability];
     const ways = OBTAIN[id] ?? [];
     const from = dex.filter((x) => x.evolvesTo.some((e) => e.into === id));
     const nm = (x) => t("animon." + x.id, x.name);
-    const link = (x) => <button className="rh-chip" onClick={() => open(x.id)}>{nm(x)}</button>;
+    const link = (x) => <Link className="rh-chip" to={animonDetailPath(lang, x)}>{nm(x)}</Link>;
     const how = (e) => [e.level && `${t("level")} ${e.level}`, ...Object.entries(e.conditions ?? {}).map(([k, v]) => `${t("cond_" + k, k)}: ${t("val_" + v, v)}`)].filter(Boolean).join(", ");
     const where = (w) => {
         if (w.k === "wild") return `${t("place_" + w.place, w.place)} (${w.zone}), ${t("level")} ${w.min}–${w.max}. ${t("day")} ${w.day}%, ${t("night")} ${w.night}%`;
@@ -179,7 +183,7 @@ export function Detail({ t, id, open }) {
 
     return (
         <>
-            <div><button className="rh-chip" onClick={() => open(null)}>← {t("back")}</button></div>
+            <div><Link className="rh-chip" to={animonPath(lang, "dex")}>← {t("back")}</Link></div>
             <section className="rh-panel">
                 <div className="rh-head"><h2>{nm(a)}</h2><span><TierBadge id={a.id} />{a.types.map((x) => <TypeLabel key={x} id={x} />)}</span></div>
                 <div className="rh-cols">

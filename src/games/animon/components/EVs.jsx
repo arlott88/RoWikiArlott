@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { Link, useLang } from "../../../router.jsx";
+import { animonDetailPath } from "../../../routes.js";
 import list, { EV_STATS } from "../data/evs.js";
 
-export default function EVs({ t, open }) {
+export default function EVs({ t }) {
+    const lang = useLang();
     const [q, setQ] = useState("");
     const [stat, setStat] = useState("");
     const nm = (a) => t("animon." + a.id, a.name);
@@ -37,7 +40,7 @@ export default function EVs({ t, open }) {
                     <tbody>
                     {rows.map((a) => (
                         <tr key={a.id}>
-                            <td><button className="rh-chip" onClick={() => open(a.id)}>{nm(a)}</button> <span className="rh-meta">#{a.id}</span></td>
+                            <td><Link className="rh-chip" to={animonDetailPath(lang, a)}>{nm(a)}</Link> <span className="rh-meta">#{a.id}</span></td>
                             {a.evs.map((v, i) => <td key={i} className={v ? "up" : ""}>{v ? `+${v}` : "—"}</td>)}
                             <td>{a.total}</td>
                         </tr>

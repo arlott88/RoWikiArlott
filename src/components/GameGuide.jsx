@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { LanguageContext } from "../i18n.jsx";
 
-const CONTENT = {
+export const GUIDE_CONTENT = {
     ride: {
         es: {
             howTitle: "Cómo usar la guía de Ride and Hatch",
@@ -130,7 +130,7 @@ const CONTENT = {
 
 export default function GameGuide({ game }) {
     const { lang } = useContext(LanguageContext);
-    const data = CONTENT[game]?.[lang] ?? CONTENT[game]?.es;
+    const data = GUIDE_CONTENT[game]?.[lang] ?? GUIDE_CONTENT[game]?.es;
     if (!data) return null;
 
     return (

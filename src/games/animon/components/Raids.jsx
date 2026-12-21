@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link, useLang } from "../../../router.jsx";
+import { animonDetailPath } from "../../../routes.js";
 import dex, { OBTAIN } from "../data/anidex.js";
 import abilities from "../data/abilities.js";
 import types from "../data/types.js";
@@ -74,7 +76,8 @@ const RAID_ORDER = [
     { id: 246, kind: "event", stars: 5, mechKey: "raidMech_krampus" },
 ];
 
-export default function Raids({ t, open }) {
+export default function Raids({ t }) {
+    const lang = useLang();
     const [q, setQ] = useState("");
     const [filter, setFilter] = useState("all");
 
@@ -95,6 +98,7 @@ export default function Raids({ t, open }) {
             return {
                 id: a.id,
                 dexId: a.id,
+                animon: a,
                 name: nm(a),
                 rawName: a.name,
                 kind: cfg.kind,
@@ -169,10 +173,10 @@ export default function Raids({ t, open }) {
                                 <tr key={b.id}>
                                     <td>
                                         <div className="an-raid-boss">
-                                            {b.dexId ? (
-                                                <button type="button" className="an-raid-link" onClick={() => open(b.dexId)}>
+                                            {b.animon ? (
+                                                <Link className="an-raid-link" to={animonDetailPath(lang, b.animon)}>
                                                     {b.name}
-                                                </button>
+                                                </Link>
                                             ) : (
                                                 <strong>{b.name}</strong>
                                             )}
@@ -206,18 +210,17 @@ export default function Raids({ t, open }) {
                                             {picks.map((a) => {
                                                 const [tc, path] = BADGE[a.types[0]] ?? BADGE.Normal;
                                                 return (
-                                                    <button
+                                                    <Link
                                                         key={a.id}
-                                                        type="button"
                                                         className="rh-chip an-tl-chip"
                                                         style={{ "--tc": tc }}
-                                                        onClick={() => open(a.id)}
+                                                        to={animonDetailPath(lang, a)}
                                                     >
                                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                                             <path d={path} />
                                                         </svg>
                                                         <span>{nm(a)}</span>
-                                                    </button>
+                                                    </Link>
                                                 );
                                             })}
                                         </div>

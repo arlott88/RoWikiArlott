@@ -3,11 +3,14 @@ import { RARITIES, ECONOMY, SIZE_BANDS } from "../data/gameData.js";
 import { allPets, petIncome } from "../utils/statFormulas.js";
 import { formatMoneyPerSec, rarityLabel, formatPercent } from "../utils/formatters.js";
 import { useT } from "../../../i18n.jsx";
+import { Link, useLang } from "../../../router.jsx";
+import { petDetailPath, humanizeEgg } from "../../../routes.js";
 import Mascota from "../../../components/Mascota.jsx";
 import "../styles/EggCalculator.css";
 
 export default function PetWiki() {
     const t = useT("ride-and-hatch");
+    const lang = useLang();
     const [q, setQ] = useState("");
     const [rarity, setRarity] = useState("all");
     const [origin, setOrigin] = useState("all");
@@ -66,10 +69,10 @@ export default function PetWiki() {
                                 const key = p.group === "exclusive" ? "EXCLUSIVE" : p.rarity;
                                 return (
                                     <tr key={p.id}>
-                                        <td className="rh-pet">{petName(p)}</td>
+                                        <td className="rh-pet"><Link className="rh-pet-link" to={petDetailPath(lang, p)}>{petName(p)}</Link></td>
                                         <td><span className="rh-badge" style={{ "--c": `var(--rar-${key.toLowerCase()})` }}>{rarName(key)}</span></td>
                                         <td>{biome(p.biomeName)}</td>
-                                        <td>{p.egg ? t(`egg.${p.egg}`, { fallback: p.egg.replace(/Egg$/, " Egg") }) : p.acquisition}</td>
+                                        <td>{p.egg ? t(`egg.${p.egg}`, { fallback: humanizeEgg(p.egg) }) : p.acquisition}</td>
                                         <td><span className="rh-gold-pill">{formatMoneyPerSec(p.base)}</span></td>
                                         <td>{formatMoneyPerSec(petIncome(p, 1, ECONOMY.maxPetYears))}</td>
                                         <td>{p.speed}</td>

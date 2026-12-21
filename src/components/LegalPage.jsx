@@ -1,5 +1,7 @@
 import { useContext } from "react";
 import { LanguageContext } from "../i18n.jsx";
+import { Link } from "../router.jsx";
+import { ridePath } from "../routes.js";
 
 const PAGES = {
     privacidad: {
@@ -110,7 +112,7 @@ const PAGES = {
     },
 };
 
-export default function LegalPage({ page, onBack }) {
+export default function LegalPage({ page }) {
     const { lang } = useContext(LanguageContext);
     const data = PAGES[page]?.[lang] ?? PAGES[page]?.es;
     if (!data) return null;
@@ -118,9 +120,9 @@ export default function LegalPage({ page, onBack }) {
     return (
         <section className="rh-wrap rw-legal">
             <div>
-                <button type="button" className="rh-chip" onClick={onBack}>
+                <Link className="rh-chip" to={ridePath(lang)}>
                     ← {lang === "en" ? "Back to Wiki" : "Volver a la Wiki"}
-                </button>
+                </Link>
             </div>
             <article className="rw-legal-body">
                 <h1>{data.title}</h1>

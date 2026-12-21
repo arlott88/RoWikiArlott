@@ -1,5 +1,5 @@
 /* global __LAST_UPDATE_ANIMON__, __LAST_UPDATE_RIDE__ */
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import Sidebar from "./Sidebar.jsx";
 import RideApp from "./games/ride-and-hatch/RideApp.jsx";
@@ -9,15 +9,10 @@ import LastUpdate from "./components/LastUpdate.jsx";
 import GameGuide from "./components/GameGuide.jsx";
 import LegalPage from "./components/LegalPage.jsx";
 import Footer from "./components/Footer.jsx";
-
-const LEGAL_ROUTES = new Set(["privacidad", "terminos", "contacto"]);
-const GAME_ROUTES = new Set(["ride", "animon"]);
-
-function routeFromPath() {
-    const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
-    if (LEGAL_ROUTES.has(path) || GAME_ROUTES.has(path)) return path;
-    return "ride";
-}
+import HomePage from "./components/HomePage.jsx";
+import NotFound from "./components/NotFound.jsx";
+import { useRouter } from "./router.jsx";
+import { buildMeta, applyMetaClient } from "./seo.js";
 
 // Fecha (AAAA-MM-DD) de la última actualización de cada juego.
 // Sale automáticamente del último commit de su carpeta (ver vite.config.js);
@@ -28,44 +23,41 @@ const LAST_UPDATES = {
 };
 
 export default function App() {
-    const [route, setRoute] = useState(routeFromPath);
-    const isLegal = LEGAL_ROUTES.has(route);
-    const activeGame = isLegal ? "ride" : route;
-
-    function navigate(nextRoute) {
-        setRoute(nextRoute);
-        window.history.pushState({}, "", `/${nextRoute}`);
-        window.scrollTo(0, 0);
-    }
+    const { route } = useRouter();
+    const meta = useMemo(() => buildMeta(route), [route]);
+    const isRide = route.kind === "ride" || route.kind === "ride-pet";
+    const isAnimon = route.kind === "animon" || route.kind === "animon-detail";
+    const isGame = isRide || isAnimon;
+    const activeGame = isRide ? "ride" : isAnimon ? "animon" : "";
+    const themeGame = isAnimon ? "animon" : "ride";
 
     useEffect(() => {
-        const onPopState = () => setRoute(routeFromPath());
-
-        window.addEventListener("popstate", onPopState);
-        return () => window.removeEventListener("popstate", onPopState);
-    }, []);
+        applyMetaClient(meta);
+    }, [meta]);
 
     return (
-        <div className="rw-shell" data-game={activeGame}>
-            <Sidebar activeGame={isLegal ? "" : activeGame} onSelectGame={navigate} />
+        <div className="rw-shell" data-game={themeGame}>
+            <Sidebar activeGame={activeGame} />
 
             <main className="rw-content">
                 <div className="rw-topbar">
-                    <LastUpdate date={isLegal ? null : LAST_UPDATES[activeGame]} />
+                    <LastUpdate date={isGame ? LAST_UPDATES[activeGame] : null} />
                     <LanguageSelector />
                 </div>
 
-                {isLegal ? (
-                    <LegalPage page={route} onBack={() => navigate("ride")} />
-                ) : (
+                {route.kind === "home" && <HomePage />}
+                {route.kind === "legal" && <LegalPage page={route.page} />}
+                {route.kind === "not-found" && <NotFound lang={route.lang} />}
+
+                {isGame && (
                     <>
-                        {activeGame === "ride" && <RideApp />}
-                        {activeGame === "animon" && <AnimonApp />}
+                        <h1 className="rw-sr-only">{meta.h1}</h1>
+                        {isRide ? <RideApp route={route} /> : <AnimonApp route={route} />}
                         <GameGuide game={activeGame} />
                     </>
                 )}
 
-                <Footer onNavigate={navigate} />
+                <Footer />
             </main>
 
             <Analytics />
