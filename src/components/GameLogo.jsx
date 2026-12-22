@@ -1,29 +1,19 @@
-// GameLogo.jsx — logos de los juegos dibujados con código (SVG), no con imágenes.
-// Solo letras, imitando el estilo de los logos originales.
-// El texto sale del nombre ya traducido, así que cambia solo con el idioma.
+// GameLogo.jsx — logos de los juegos: Animon y Eleon usan una imagen; Ride and Hatch se dibuja con código (SVG).
+// El texto del SVG sale del nombre ya traducido, así que cambia solo con el idioma.
 // Para agregar otro logo: crea su componente y regístralo en LOGOS.
 //
 // Fuentes gratis (instalar una vez):
-//   npm install @fontsource/lilita-one @fontsource/titan-one
+//   npm install @fontsource/lilita-one
 import "@fontsource/lilita-one";
-import "@fontsource/titan-one";
+import animonImg from "../assets/animon.png";
 import eleonImg from "../assets/eleons.png";
 
 // Ancho en px de cada logo dentro del sidebar. Cambia estos números para agrandar o achicar.
-const WIDTH = { animon: 128, ride: 84 };
+const WIDTH = { ride: 84 };
 
-// ANIMON: cada letra tiene su propio degradado (blanco arriba, rosa en medio, y abajo
-// cambia entre magenta, morado y toques naranja). Se reparten en orden por letra.
-const ANIMON_FILLS = [
-    ["#ffffff", "#ffe6f4", "#ff9ad6", "#8f58d8"], // A: rosa -> morado azulado
-    ["#fff6d6", "#ffd2a0", "#ff72b0", "#d03c9c"], // N: toque durazno/naranja
-    ["#ffffff", "#ffdaee", "#ff86c6", "#e0409f"], // I: rosa clásico
-    ["#fffbe2", "#ffe4f2", "#ffa0d4", "#ec4aa8"], // M: crema -> rosa fuerte
-    ["#ffffff", "#ffc8e4", "#ff6fba", "#9c3cc8"], // O: rosa -> morado
-    ["#fff2fa", "#ffb4de", "#ff5aa8", "#c0258f"], // N: magenta
-];
+// Agranda las imágenes sin cambiar el tamaño del cuadro (1 = tamaño original)
+const ZOOM = { animon: 1.4, eleon: 1.4 };
 
-const FONT_ANIMON = '"Titan One", "Arial Black", Impact, system-ui, sans-serif';
 const FONT_RIDE = '"Lilita One", "Arial Black", Impact, system-ui, sans-serif';
 
 // Palabra con efecto "sticker": sombra + contorno oscuro + borde claro + relleno
@@ -63,63 +53,15 @@ function Word({ x: x0, y: y0, size: size0, width: width0, font, fill, layers, ro
     );
 }
 
+// ANIMON: imagen sin fondo (src/assets/animon.png)
 function AnimonLogo({ name }) {
-    const chars = [...name.toUpperCase()];
-    const weight = (c) => (c === "I" ? 0.55 : c === " " ? 0.4 : 1);
-    const total = chars.reduce((a, c) => a + weight(c), 0);
-    const unit = 206 / total;
-    let cursor = 7;
-    const n = chars.length;
-
     return (
-        <svg
-            viewBox="0 4 220 58"
-            role="img"
-            aria-label={name}
+        <img
+            src={animonImg}
+            alt={name}
             className="rw-game-logo"
-            style={{ width: WIDTH.animon, maxWidth: "100%", height: "auto", display: "block" }}
-        >
-            <defs>
-                {ANIMON_FILLS.map((c, i) => (
-                    <linearGradient key={i} id={`gl-animon-${i}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stopColor={c[0]} />
-                        <stop offset="0.3" stopColor={c[1]} />
-                        <stop offset="0.55" stopColor={c[2]} />
-                        <stop offset="1" stopColor={c[3]} />
-                    </linearGradient>
-                ))}
-            </defs>
-            {chars.map((c, i) => {
-                const w = unit * weight(c);
-                const x = cursor;
-                cursor += w;
-                if (c === " ") return null;
-                const t = n > 1 ? i / (n - 1) : 0.5;
-                const rot = (t - 0.5) * 12;
-                const arch = -(1 - Math.pow(2 * t - 1, 2)) * 3;
-                const big = i === 0;
-                return (
-                    <Word
-                        key={i}
-                        font={FONT_ANIMON}
-                        x={x + 1}
-                        y={(big ? 47 : 45) + arch}
-                        size={big ? 48 : 42}
-                        width={Math.max(6, w - 2)}
-                        fill={`url(#gl-animon-${i % ANIMON_FILLS.length})`}
-                        rotate={rot}
-                        layers={[
-                            { stroke: "#12051c", width: 12, dy: 2.5 },
-                            { stroke: "#2b1040", width: 11 },
-                            { stroke: "#ffffff", width: 6 },
-                            { stroke: "#ffc4e6", width: 3 },
-                        ]}
-                    >
-                        {c}
-                    </Word>
-                );
-            })}
-        </svg>
+            style={{ width: "100%", height: "auto", maxHeight: 90, objectFit: "contain", objectPosition: "center", transform: `scale(${ZOOM.animon})` }}
+        />
     );
 }
 
@@ -226,7 +168,7 @@ function EleonLogo({ name }) {
             src={eleonImg}
             alt={name}
             className="rw-game-logo"
-            style={{ width: "100%", height: "auto", maxHeight: 90, objectFit: "contain", objectPosition: "center" }}
+            style={{ width: "100%", height: "auto", maxHeight: 90, objectFit: "contain", objectPosition: "center", transform: `scale(${ZOOM.eleon})` }}
         />
     );
 }
