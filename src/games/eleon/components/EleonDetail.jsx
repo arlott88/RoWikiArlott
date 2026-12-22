@@ -3,7 +3,7 @@ import { eleonPath, eleonDetailPath } from "../../../routes.js";
 import eleons from "../data/eleons.js";
 import moves from "../data/moves.js";
 import { STATS, total } from "./EleonPedia.jsx";
-import { TIER_OF, TIER_COLOR } from "../data/rating.js";
+import { TIER_OF, TIER_COLOR, SET_OF } from "../data/rating.js";
 import { build } from "../data/natures.js";
 import { TCtx, Panel, MoveTable, Tag } from "./Reference.jsx";
 
@@ -15,6 +15,8 @@ export function Detail({ t, id }) {
     const e = byId[id];
     const rows = e.learnset.map(([level, m]) => ({ ...moveById[m], level, name: t(`move.${m}`, m), description: t(`moveDesc.${m}`, moveById[m]?.description) }));
     const { focus, natures } = build(e);
+    // Cada movimiento del set con el primer nivel en que lo aprende
+    const setRows = SET_OF[e.id].map((m) => rows.find((r) => r.id === m));
     const from = eleons.filter((x) => x.evolvesTo.some((v) => v.into === e.id));
     const link = (x) => <Link className="rh-chip" to={eleonDetailPath(lang, x)}>{x.name}</Link>;
     const passive = (label, name) => name && (
@@ -64,6 +66,7 @@ export function Detail({ t, id }) {
                     </div>
                 </div>
             </section>
+            <Panel t={t} title="bestSet"><MoveTable t={t} rows={setRows} /></Panel>
             <Panel t={t} title="moves"><MoveTable t={t} rows={rows} /></Panel>
         </TCtx.Provider>
     );

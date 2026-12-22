@@ -1,9 +1,10 @@
 {
+  "bestSet": "Recommended set of 4",
   "tierlist": "Tier List",
   "finalOnly": "Final evolutions only",
   "advantage": "Strong against",
   "disadvantage": "Weak to",
-  "tierNote": "Unofficial guide: 50% stats, 25% passive and 25% types. In stats, the attack the Eleon does not use counts only 20%. ▲ types it has the edge on, ▼ types that have the edge on it.",
+  "tierNote": "Unofficial guide: 40% stats, 25% passive, 25% moves and 10% types. The unused attack counts only 20%. ▲ types it has the edge on, ▼ types that have the edge on it.",
   "pedia": "Eleonpedia",
   "search": "Search by name",
   "empty": "No results",
@@ -1046,5 +1047,6 @@
   "move.Wind Barrier": "Wind Barrier",
   "move.Wing Strike": "Wing Strike",
   "move.Zap": "Zap",
-  "none": "None"
+  "none": "None",
+  "counters": "Weaknesses it can hit back"
 }

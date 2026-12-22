@@ -20,6 +20,8 @@ export default function TierList({ t }) {
         `${t("ability")}: ${[r.e.ability, r.e.hidden].filter(Boolean).map((p) => t(`ability.${p}`, p)).join(" / ")}`,
         `${t("advantage")} (${r.advantage}): ${names(r.strong)}`,
         `${t("disadvantage")} (${r.weak.length}): ${r.weak.map((w) => `${t(`tag_${w.type}`, w.type)}${w.mult > 2 ? " ×4" : ""}`).join(", ") || "—"}`,
+        `${t("bestSet")}: ${r.moves.set.map((m) => t(`move.${m.id}`, m.name)).join(", ")}`,
+        `${t("counters")}: ${r.moves.answered}/${r.weak.length}`,
     ].join("\n");
 
     return (

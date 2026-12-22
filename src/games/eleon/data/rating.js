@@ -1,22 +1,24 @@
 // rating.js — tier list de Eleon. Es una orientación de la wiki, no oficial.
-// Puntuación 0-100: 50% estadísticas base · 25% pasiva · 25% tipos (ventajas y desventajas).
-// Los movimientos no cuentan.
+// Puntuación 0-100: 40% estadísticas · 25% pasiva · 25% movimientos · 10% tipos.
+// Todas las escalas usan referencias fijas: añadir un Eleon no cambia la nota de los demás.
 import eleons from "./eleons.js";
 import CHART from "./typeChart.js";
+import moves from "./moves.js";
+import META from "./moveMeta.js";
+import { build } from "./natures.js";
 
 export const TIERS = ["SSS", "SS", "S", "A", "B", "C", "D", "F"];
 export const TIER_COLOR = { SSS: "#ff4d6d", SS: "#ff7a33", S: "#ffb627", A: "#e6e04a", B: "#6edc7d", C: "#46c8ff", D: "#8c8cff", F: "#a8a29a" };
-export const WEIGHTS = { stats: 50, passive: 25, typing: 25 };
+export const WEIGHTS = { stats: 40, passive: 25, moves: 25, typing: 10 };
 
 // Puntuación mínima para entrar en cada tier
-export const TIER_CUTS = { SSS: 80, SS: 72, S: 64, A: 56, B: 47, C: 38, D: 28, F: 0 };
+export const TIER_CUTS = { SSS: 74.7, SS: 67.5, S: 63.6, A: 57.4, B: 52.4, C: 46.7, D: 38.9, F: 0 };
+
+// Ajuste manual opcional para casos extremos, de -5 a +5 puntos. Ejemplo: "Vinuki": -3
+const MOVE_BONUS = {};
 
 // Cuánto cuenta el ataque que el Eleon no usa (el menor entre físico y mágico). 0 = nada, 1 = completo
 const UNUSED_ATTACK = 0.2;
-
-function usefulStats({ hp, attack, defense, spAttack, spDefense, speed }) {
-    return hp + defense + spDefense + speed + Math.max(attack, spAttack) + UNUSED_ATTACK * Math.min(attack, spAttack);
-}
 
 // Nota 1-10 de cada pasiva en combate. Es una estimación: edítala si no estás de acuerdo (sin nota = 5).
 const PASSIVE_SCORE = {
@@ -41,53 +43,224 @@ const PASSIVE_SCORE = {
 };
 
 const NAMES = Object.keys(CHART);
+const moveById = Object.fromEntries(moves.map((m) => [m.id, m]));
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const scale = (x, lo, hi) => clamp((x - lo) / (hi - lo));
 
-// Ventaja: tipos a los que golpea ×2 con sus propios tipos
-const strongVs = (e) => NAMES.filter((n) => e.types.some((a) => CHART[a]?.[n] > 1));
-// Desventaja: tipos atacantes que le hacen ×2 (o ×4 si afectan a sus dos tipos)
-const weakTo = (e) => NAMES
-    .map((n) => ({ type: n, mult: e.types.reduce((m, d) => m * (CHART[n][d] ?? 1), 1) }))
-    .filter((w) => w.mult > 1);
+// ---------- Estadísticas ----------
 
-// Manda la mejor pasiva (70%); la otra suma como alternativa (30%)
-function passiveValue(e) {
-    const n = [e.ability, e.hidden].filter(Boolean).map((p) => PASSIVE_SCORE[p] ?? 5).sort((a, b) => b - a);
-    return 0.7 * n[0] + 0.3 * (n[1] ?? n[0]);
+function statsValue({ hp, attack, defense, spAttack, spDefense, speed }) {
+    const offense = (Math.max(attack, spAttack) + UNUSED_ATTACK * Math.min(attack, spAttack)) / (1 + UNUSED_ATTACK);
+    // Resistencia: PS y defensas se multiplican, así que tener solo una de las dos vale menos
+    const bulk = Math.sqrt((hp * (defense + spDefense)) / 2);
+    // Velocidad: curva en S alrededor de 75 (la mediana); cerca de ahí cada punto decide más quién pega primero
+    const fast = 1 / (1 + Math.exp(-(speed - 75) / 18));
+    return 0.4 * scale(offense, 20, 150) + 0.35 * scale(bulk, 30, 130) + 0.25 * fast;
 }
 
-// Lleva los valores al rango 0-1 para que cada parte pese lo que dice WEIGHTS
-const scale = (values) => {
-    const lo = Math.min(...values);
-    const range = Math.max(...values) - lo || 1;
-    return (v) => (v - lo) / range;
+// ---------- Movimientos ----------
+
+const learned = (e) => [...new Set(e.learnset.map(([, id]) => id))].map((id) => moveById[id]).filter(Boolean);
+// Un ataque de la categoría que no usa vale la mitad
+const fits = (m, focus) => focus === "mixed" || (m.category === "Physical") === (focus === "physical");
+
+// Repertorio: 70% el mejor set de 4 (lo que se usa en combate) + 30% la amplitud (planes B)
+const SET_WEIGHT = 0.7;
+
+// ---------- Preferencias del set recomendado (no cambian la nota de la tier list) ----------
+
+// Solo aguantan un turno: alargan el combate, así que no entran en el set
+const STALL = new Set(["Guard Up", "Stone Wall", "Wind Barrier", "Hard Shell"]);
+
+// Movimientos de estado que suben stats propios. La mejora sirve también contra el siguiente rival
+const SELF_BOOST = {
+    "Determination": { atk: "physical", def: true }, "Toughen Up": { atk: "physical", def: true },
+    "Enchantment": { atk: "magical", def: true }, "Flutter Dance": { atk: "magical", def: true },
+    "Now or Never": { atk: "both", def: true }, "All Out": { atk: "both" },
+    "Rally": { atk: "physical" }, "Strength Ritual": { atk: "physical" },
+    "Glamour": { atk: "magical" }, "Power Ritual": { atk: "magical" }, "Meditation": { atk: "magical" },
+    "Bulk": { def: true }, "Iron Clad": { def: true }, "Crystallize": { def: true },
+    "Serenity": { def: true }, "Splash About": { def: true },
+    "Haywire": {}, "Scuttle": {},
 };
 
-const raw = eleons.map((e) => {
-    const strong = strongVs(e);
-    const weak = weakTo(e);
-    return {
-        e, strong, weak,
-        stats: Object.values(e.baseStats).reduce((a, b) => a + b, 0),
-        useful: usefulStats(e.baseStats),
-        passive: passiveValue(e),
-        advantage: strong.length,
-        disadvantage: weak.reduce((n, w) => n + (w.mult > 2 ? 2 : 1), 0),
+// Ataque + defensa > solo ataque > solo defensa. Subir un ataque que no usa no cuenta
+function boostValue(m, focus) {
+    const b = SELF_BOOST[m.id];
+    if (!b) return 0;
+    const attack = b.atk && (b.atk === "both" || focus === "mixed" || b.atk === focus);
+    if (b.atk && !attack) return 0;
+    return attack ? (b.def ? 1 : 0.8) : 0.5;
+}
+
+function movepool(e, weak) {
+    const { focus } = build(e);
+    const known = learned(e);
+    const value = (m) => (m.power ?? 0) * ((m.accuracy ?? 100) / 100) * (e.types.includes(m.type) ? 1.5 : 1) *
+        (fits(m, focus) ? 1 : 0.5) * (META[m.id]?.cost ?? 1);
+
+    // Mide una lista de movimientos: debilidades que contraataca, cobertura y tipos de utilidad
+    const measure = (list) => {
+        const attacks = list.filter((m) => m.power > 0);
+        const hits = (type) => attacks.some((m) => CHART[m.type]?.[type] > 1);
+        const answered = weak.filter((w) => hits(w.type)).length;
+        return {
+            answered,
+            counter: weak.length ? answered / weak.length : 1,
+            coverage: NAMES.filter(hits).length / NAMES.length,
+            // prioridad, estados, subir stats, bajar stats, curación y protección
+            utility: new Set(list.flatMap((m) => META[m.id]?.utility ?? [])).size,
+            // fuerza de sus dos mejores ataques
+            power: attacks.map(value).sort((a, b) => b - a).slice(0, 2).reduce((n, v) => n + scale(v, 40, 200), 0) / 2,
+        };
     };
-});
+    const setScore = (list) => {
+        const m = measure(list);
+        // En 4 espacios, 3 tipos de utilidad ya es un set completo
+        return 0.35 * m.counter + 0.15 * m.coverage + 0.3 * m.power + 0.2 * Math.min(1, m.utility / 3);
+    };
 
-const sStats = scale(raw.map((r) => r.useful));
-const sPassive = scale(raw.map((r) => r.passive));
-const sAdv = scale(raw.map((r) => r.advantage));
-const sDis = scale(raw.map((r) => r.disadvantage));
+    // El set se arma eligiendo cada vez el movimiento que más lo mejora
+    const pick = (pool, score) => {
+        const chosen = [];
+        while (chosen.length < 4) {
+            const options = pool.filter((m) => !chosen.includes(m));
+            if (!options.length) break;
+            chosen.push(options.reduce((best, m) => (score([...chosen, m]) > score([...chosen, best]) ? m : best)));
+        }
+        return chosen;
+    };
+    // Set que puntúa en la tier list
+    const rated = pick(known, setScore);
 
-export const RANKED = raw
-    .map((r) => {
+    // Set que se recomienda: solo se cambian los bloqueos, y las bajadas de stats si puede subir los suyos
+    const boosts = known.filter((m) => boostValue(m, focus) > 0)
+        .sort((x, y) => boostValue(y, focus) - boostValue(x, focus));
+    const isDebuff = (m) => m.category === "Status" && META[m.id]?.utility.join() === "lower";
+    const unwanted = (m) => STALL.has(m.id) || (boosts.length > 0 && isDebuff(m));
+    const set = rated.filter((m) => !unwanted(m));
+    while (set.length < rated.length) {
+        const options = known.filter((m) => !set.includes(m) && !unwanted(m));
+        if (!options.length) break;
+        // Primero una mejora propia; si ya tiene una, el movimiento que más aporte
+        const boost = !set.some((m) => boosts.includes(m)) && boosts.find((m) => options.includes(m));
+        set.push(boost || options.reduce((best, m) => (setScore([...set, m]) > setScore([...set, best]) ? m : best)));
+    }
+
+    const all = measure(known);
+    const breadth = (all.counter + all.coverage + Math.min(1, all.utility / 6)) / 3;
+    // Siempre un movimiento de estado: mejor propia > bajar stats > otro (curar, alterar estado...)
+    const isStatus = (m) => m.category === "Status" && !STALL.has(m.id);
+    if (!set.some(isStatus)) {
+        const status = known.filter(isStatus);
+        const tiers = [status.filter((m) => boosts.includes(m)), status.filter(isDebuff), status];
+        const candidates = tiers.find((list) => list.length) ?? [];
+        // Entra en el espacio donde menos empeora el set
+        const trials = candidates.flatMap((m) => set.length < 4 ? [[...set, m]] : set.map((_, i) => set.with(i, m)));
+        if (trials.length) set.splice(0, set.length, ...trials.reduce((best, t) => (setScore(t) > setScore(best) ? t : best)));
+    }
+
+    // En los resistentes, Drain Seed es el movimiento de estado preferido: cura y desgasta a la vez
+    const seed = known.find((m) => m.id === "Drain Seed");
+    const { hp, attack, defense, spAttack, spDefense } = e.baseStats;
+    const tanky = scale(Math.sqrt((hp * (defense + spDefense)) / 2), 30, 130) > scale(Math.max(attack, spAttack), 20, 150);
+    const slot = set.findIndex((m) => m.category === "Status");
+    if (seed && tanky && slot >= 0 && !set.includes(seed)) set[slot] = seed;
+
+    return {
+        set,
+        answered: measure(set).answered,
+        score: SET_WEIGHT * setScore(set) + (1 - SET_WEIGHT) * breadth,
+    };
+}
+
+// ---------- Pasivas ----------
+
+// Pasivas que potencian movimientos con un rasgo, una categoría o un tipo concretos
+const NEEDS_TRAIT = { "Sharp Teeth": "Bite", "Slasher": "Slash", "Slugger": "Punch", "Hyper Cannon": "Blast", "Savage": "Contact", "Life Drainer": "Contact", "Amplifier": "Sound" };
+const NEEDS_CATEGORY = { "Thermal Power": "Physical", "Point Blank": "Magical", "Floromancy": "Magical" };
+const NEEDS_TYPE = { "Grow": "Flora", "Scorch": "Fire", "Drench": "Water", "Firepower": "Basic", "Enlighten": "Basic" };
+// Pasivas que dependen de un campo: cuentan completas solo si el propio Eleon puede crearlo
+const NEEDS_FIELD = {
+    "Geospeed": "Lay Waste", "Hydrodynamic": "Flooding", "Rehydrate": "Flooding",
+    "Floromancy": "Cultivate", "Thermal Power": "Wildfire", "Snowmend": "Snowstorm",
+};
+
+// Valor de una pasiva EN ESTE Eleon (0-1): nota general ajustada a sus ataques
+function passiveFor(e, name) {
+    const known = learned(e);
+    const { focus } = build(e);
+    let fit = 1;
+    const boosted = (test) => {
+        const n = known.filter((m) => m.power > 0 && test(m)).length;
+        return n >= 2 ? 1 : n === 1 ? 0.8 : 0.4;
+    };
+    if (NEEDS_TRAIT[name]) fit *= boosted((m) => META[m.id]?.traits.includes(NEEDS_TRAIT[name]));
+    if (NEEDS_TYPE[name]) fit *= boosted((m) => m.type === NEEDS_TYPE[name]);
+    const category = NEEDS_CATEGORY[name];
+    if (category && focus !== "mixed" && (category === "Physical") !== (focus === "physical")) fit *= 0.5;
+    const setter = NEEDS_FIELD[name];
+    if (setter && !known.some((m) => m.id === setter)) fit *= 0.6;
+    return (((PASSIVE_SCORE[name] ?? 5) - 1) / 9) * fit;
+}
+
+// Cuenta la mejor pasiva; la segunda solo suma un poco si es buena y nunca resta
+function passiveValue(e) {
+    const [best = 0.45, other = 0] = [e.ability, e.hidden].filter(Boolean).map((p) => passiveFor(e, p)).sort((a, b) => b - a);
+    return clamp(best + 0.15 * Math.max(0, other - 0.45));
+}
+
+// ---------- Tipos ----------
+
+// Multiplicador que recibe de cada tipo atacante
+const taken = (e) => NAMES.map((n) => ({ type: n, mult: e.types.reduce((m, d) => m * (CHART[n][d] ?? 1), 1) }));
+
+// Castigo por debilidad y premio (negativo) por resistencia o inmunidad
+const DEFENSE_COST = { 4: 2.5, 2: 1, 1: 0, 0.5: -0.5, 0.25: -0.75, 0: -1 };
+
+// Pasivas que anulan o reducen a la mitad los ataques de un tipo
+const PASSIVE_GUARD = {
+    "Detox": { Toxic: 0 }, "Flame Absorber": { Fire: 0 }, "Gale Glider": { Air: 0 }, "Growth Absorber": { Flora: 0 },
+    "Hydrate": { Water: 0 }, "Hydro Absorber": { Water: 0 }, "Incendiary": { Fire: 0 }, "Radiant Absorption": { Fairy: 0 },
+    "Chunky": { Fire: 0.5, Frost: 0.5 },
+};
+
+// Puntaje defensivo (menor es mejor). Con dos pasivas se promedia, porque solo una está activa
+function defenseCost(e, received) {
+    const cost = (guard = {}) => received.reduce((n, w) => {
+        const g = guard[w.type];
+        const mult = g === undefined ? w.mult : w.mult * g;
+        return n + (DEFENSE_COST[mult] ?? 0);
+    }, 0);
+    const options = [e.ability, e.hidden].filter(Boolean).map((p) => cost(PASSIVE_GUARD[p]));
+    return options.length ? options.reduce((a, b) => a + b, 0) / options.length : cost();
+}
+
+// ---------- Cálculo ----------
+
+export const RANKED = eleons
+    .map((e) => {
+        const received = taken(e);
+        const weak = received.filter((w) => w.mult > 1);
+        const strong = NAMES.filter((n) => e.types.some((a) => CHART[a]?.[n] > 1));
+        const pool = movepool(e, weak);
+        const typing = 0.35 * scale(strong.length, 0, 8) + 0.65 * (1 - scale(defenseCost(e, received), -6, 7));
         const points =
-            WEIGHTS.stats * sStats(r.useful) +
-            WEIGHTS.passive * sPassive(r.passive) +
-            WEIGHTS.typing * (0.5 * sAdv(r.advantage) + 0.5 * (1 - sDis(r.disadvantage)));
-        return { ...r, points, tier: TIERS.find((t) => points >= TIER_CUTS[t]) ?? "F" };
+            WEIGHTS.stats * statsValue(e.baseStats) +
+            WEIGHTS.passive * passiveValue(e) +
+            WEIGHTS.moves * pool.score +
+            WEIGHTS.typing * typing +
+            (MOVE_BONUS[e.name] ?? 0);
+        return {
+            e, strong, weak, points,
+            stats: Object.values(e.baseStats).reduce((a, b) => a + b, 0),
+            advantage: strong.length,
+            moves: pool,
+            tier: TIERS.find((t) => points >= TIER_CUTS[t]) ?? "F",
+        };
     })
     .sort((a, b) => b.points - a.points);
 
 export const TIER_OF = Object.fromEntries(RANKED.map((r) => [r.e.id, r.tier]));
+
+export const SET_OF = Object.fromEntries(RANKED.map((r) => [r.e.id, r.moves.set.map((m) => m.id)]));

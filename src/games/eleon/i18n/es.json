@@ -1,9 +1,10 @@
 {
+  "bestSet": "Set de 4 recomendado",
   "tierlist": "Tier List",
   "finalOnly": "Solo evoluciones finales",
   "advantage": "Ventaja",
   "disadvantage": "Desventaja",
-  "tierNote": "Guía no oficial: 50% stats, 25% pasiva y 25% tipos. En las stats, el ataque que el Eleon no usa cuenta solo un 20%. ▲ tipos a los que tiene ventaja, ▼ tipos que le hacen ventaja.",
+  "tierNote": "Guía no oficial: 40% stats, 25% pasiva, 25% movimientos y 10% tipos. El ataque que no usa cuenta solo un 20%. ▲ tipos a los que tiene ventaja, ▼ tipos que le hacen ventaja.",
   "pedia": "Eleonpedia",
   "search": "Buscar por nombre",
   "empty": "Sin resultados",
@@ -1046,5 +1047,6 @@
   "move.Wind Barrier": "Barrera de viento",
   "move.Wing Strike": "Golpe de ala",
   "move.Zap": "Calambre",
-  "none": "Ninguno"
+  "none": "Ninguno",
+  "counters": "Debilidades que puede contraatacar"
 }
