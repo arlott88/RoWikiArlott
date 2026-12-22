@@ -61,32 +61,11 @@ function statsValue({ hp, attack, defense, spAttack, spDefense, speed }) {
 // ---------- Movimientos ----------
 
 const learned = (e) => [...new Set(e.learnset.map(([, id]) => id))].map((id) => moveById[id]).filter(Boolean);
-// Un ataque de la categoría que no usa vale la mitad
-const fits = (m, focus) => focus === "mixed" || (m.category === "Physical") === (focus === "physical");
 
 // Repertorio: 70% el mejor set de 4 (lo que se usa en combate) + 30% la amplitud (planes B)
 const SET_WEIGHT = 0.7;
 
-// ---------- Poder real de los ataques ----------
-
-// Golpes por uso. Los de 2 a 5 cuentan como 3, para no sobrevalorarlos
-const HITS = { "Double Sting": 2, "Laser Eyes": 2, "Bi-Icicle": 2, "Flurry Punch": 3, "Draconic Flurry": 3, "Gravelrocks": 3, "Pellet Pelt": 3, "Spine Shot": 3 };
-// Poder variable, con criterio estricto. Strike Back solo responde a golpes físicos recibidos, así que no cuenta.
-// Thousand Cuts dobla al repetirlo, pero exige no fallar ni cambiar de ataque.
-// Los que doblan con una condición (Nature Pulse, Lethal Dosage, Torment, Vengeance) cuentan con su poder base.
-const FIXED_POWER = { "Strike Back": 0, "Thousand Cuts": 50 };
-// Un ataque con menos valor que esto no sirve como respuesta a una debilidad
-const MIN_COUNTER = 40;
-
-// Poder esperado de un uso, con la precisión incluida
-function expectedPower(m) {
-    const accuracy = (m.accuracy ?? 100) / 100;
-    // Furious Fists golpea hasta 10 veces y se corta al primer fallo
-    if (m.id === "Furious Fists") return m.power * Array.from({ length: 10 }, (_, i) => accuracy ** (i + 1)).reduce((a, b) => a + b, 0);
-    return (FIXED_POWER[m.id] ?? m.power ?? 0) * (HITS[m.id] ?? 1) * accuracy;
-}
-
-// ---------- Preferencias del set recomendado ----------
+// ---------- Preferencias del set recomendado (no cambian la nota de la tier list) ----------
 
 // Solo aguantan un turno: alargan el combate, así que no entran en el set
 const STALL = new Set(["Guard Up", "Stone Wall", "Wind Barrier", "Hard Shell"]);
@@ -124,84 +103,74 @@ function statusRank(m, focus) {
     return boost || BREAKS_DEFENSE[m.id] || DELAY.has(m.id) ? 1 : 2;
 }
 
-function movepool(e, weak) {
+function movepool(e, weak, level = Infinity) {
     const { focus } = build(e);
-    const known = learned(e);
+    // Solo los movimientos que ya se aprenden en ese nivel
+    const reached = new Set(e.learnset.filter(([l]) => l <= level).map(([, id]) => id));
+    const known = learned(e).filter((m) => reached.has(m.id));
     // Un ataque vale según la estadística que usa, comparada con la mejor del Eleon
     const { attack, spAttack } = e.baseStats;
     const statRatio = (m) => (m.category === "Physical" ? attack : spAttack) / Math.max(attack, spAttack);
-    const value = (m) => expectedPower(m) * (e.types.includes(m.type) ? 1.5 : 1) * statRatio(m) * (META[m.id]?.cost ?? 1);
-
-    // De cada tipo de ataque solo queda el más fuerte para este Eleon
-    const strongest = {};
-    for (const m of known) {
-        if (m.category !== "Status" && value(m) > 0 && (!strongest[m.type] || value(m) > value(strongest[m.type]))) strongest[m.type] = m;
-    }
-    const pool = known.filter((m) => m.category === "Status" || strongest[m.type] === m);
+    const value = (m) => (m.power ?? 0) * ((m.accuracy ?? 100) / 100) * (e.types.includes(m.type) ? 1.5 : 1) *
+        statRatio(m) * (META[m.id]?.cost ?? 1);
 
     // Mide una lista de movimientos: debilidades que contraataca, cobertura y tipos de utilidad
     const measure = (list) => {
-        const attacks = list.filter((m) => value(m) > 0);
-        const hits = (type, min = 0) => attacks.some((m) => value(m) >= min && CHART[m.type]?.[type] > 1);
-        const answered = weak.filter((w) => hits(w.type, MIN_COUNTER)).length;
-        const values = attacks.map(value).sort((a, b) => b - a);
+        const attacks = list.filter((m) => m.power > 0);
+        const hits = (type) => attacks.some((m) => CHART[m.type]?.[type] > 1);
+        const answered = weak.filter((w) => hits(w.type)).length;
         return {
             answered,
             counter: weak.length ? answered / weak.length : 1,
-            coverage: NAMES.filter((type) => hits(type)).length / NAMES.length,
+            coverage: NAMES.filter(hits).length / NAMES.length,
             // prioridad, estados, subir stats, bajar stats, curación y protección
             utility: new Set(list.flatMap((m) => META[m.id]?.utility ?? [])).size,
             // fuerza de sus dos mejores ataques
-            power: values.slice(0, 2).reduce((n, v) => n + scale(v, 40, 200), 0) / 2,
-            // desempate: entre opciones iguales gana la que pega más fuerte
-            total: values.reduce((n, v) => n + v, 0),
+            power: attacks.map(value).sort((a, b) => b - a).slice(0, 2).reduce((n, v) => n + scale(v, 40, 200), 0) / 2,
         };
     };
     const setScore = (list) => {
         const m = measure(list);
         // En 4 espacios, 3 tipos de utilidad ya es un set completo
-        return 0.35 * m.counter + 0.15 * m.coverage + 0.3 * m.power + 0.2 * Math.min(1, m.utility / 3) + m.total / 100000;
+        return 0.35 * m.counter + 0.15 * m.coverage + 0.3 * m.power + 0.2 * Math.min(1, m.utility / 3);
     };
-    const bestOf = (list, score) => list.reduce((best, x) => (score(x) > score(best) ? x : best));
 
-    // Primero se arma el set eligiendo cada vez el movimiento que más lo mejora
-    const first = [];
-    while (first.length < 4) {
-        const options = pool.filter((m) => !first.includes(m) && !STALL.has(m.id));
+    // El set se arma eligiendo cada vez el movimiento que más lo mejora
+    const pick = (pool, score) => {
+        const chosen = [];
+        while (chosen.length < 4) {
+            const options = pool.filter((m) => !chosen.includes(m));
+            if (!options.length) break;
+            chosen.push(options.reduce((best, m) => (score([...chosen, m]) > score([...chosen, best]) ? m : best)));
+        }
+        return chosen;
+    };
+    // Set que puntúa en la tier list
+    const rated = pick(known, setScore);
+
+    // Set que se recomienda: siempre un movimiento de estado, el que más acerque la victoria
+    const isStatus = (m) => m.category === "Status" && !STALL.has(m.id);
+    const rank = (m) => statusRank(m, focus);
+    const status = known.filter(isStatus);
+    const top = Math.max(...status.map(rank));
+    // Los que no ayudan a ganar salen, salvo que no haya ninguno mejor
+    const allowed = (m) => !STALL.has(m.id) && (m.category !== "Status" || rank(m) >= 2.5 || rank(m) === top);
+    const set = rated.filter((m) => m.category !== "Status");
+    // El de estado entra en el espacio donde menos empeora el set
+    const trials = status.filter((m) => rank(m) === top)
+        .flatMap((m) => set.length < 4 ? [[...set, m]] : set.map((_, i) => set.with(i, m)));
+    if (trials.length) set.splice(0, set.length, ...trials.reduce((best, t) => (setScore(t) > setScore(best) ? t : best)));
+    while (set.length < 4) {
+        // Un solo movimiento de los que retrasan como máximo
+        const options = known.filter((m) => !set.includes(m) && allowed(m) && (m.category !== "Status" || rank(m) >= 2.5));
         if (!options.length) break;
-        first.push(bestOf(options, (m) => setScore([...first, m])));
+        set.push(options.reduce((best, m) => (setScore([...set, m]) > setScore([...set, best]) ? m : best)));
     }
-
-    // El apoyo se decide por los ataques que quedan en el set: si la mayoría son físicos, subida física, y viceversa
-    const setFocus = (list) => {
-        const attacks = list.filter((m) => m.category !== "Status");
-        const physical = attacks.filter((m) => m.category === "Physical").length;
-        const magical = attacks.length - physical;
-        return physical > magical ? "physical" : magical > physical ? "magical" : focus;
-    };
-    // Tres ataques primero, para saber si el set es sobre todo físico o mágico
-    const set = first.filter((m) => m.category !== "Status");
-    const spare = () => pool.filter((m) => !set.includes(m) && m.category !== "Status" && value(m) > 0);
-    while (set.length < 3 && spare().length) set.push(bestOf(spare(), (m) => setScore([...set, m])));
-    // Si no le alcanzan los tipos, se repite uno con su siguiente mejor ataque
-    const repeats = () => known.filter((m) => !set.includes(m) && m.category !== "Status" && value(m) > 0);
-    while (set.length < 3 && repeats().length) set.push(bestOf(repeats(), value));
-    while (set.length > 3) set.splice(bestOf(set.map((_, i) => i), (i) => setScore(set.toSpliced(i, 1))), 1);
-    // El cuarto espacio es para el movimiento de estado que más acerque la victoria
-    const statuses = pool.filter((m) => m.category === "Status" && !STALL.has(m.id));
-    if (statuses.length) {
-        const rank = (m) => statusRank(m, setFocus(set));
-        const top = Math.max(...statuses.map(rank));
-        set.push(bestOf(statuses.filter((m) => rank(m) === top), (m) => setScore([...set, m])));
-    }
-    if (set.length < 4 && spare().length) set.push(bestOf(spare(), (m) => setScore([...set, m])));
     // Si aprende muy pocos movimientos, se completa con lo que haya
     set.push(...known.filter((m) => !set.includes(m) && !STALL.has(m.id)).slice(0, 4 - set.length));
 
     const all = measure(known);
     const breadth = (all.counter + all.coverage + Math.min(1, all.utility / 6)) / 3;
-    // La nota usa el set antes de los ajustes de apoyo
-    const rated = setScore(first);
     // En los resistentes, Drain Seed es el movimiento de estado preferido: cura y desgasta a la vez
     const seed = known.find((m) => m.id === "Drain Seed");
     const { hp, defense, spDefense } = e.baseStats;
@@ -212,7 +181,7 @@ function movepool(e, weak) {
     return {
         set,
         answered: measure(set).answered,
-        score: SET_WEIGHT * rated + (1 - SET_WEIGHT) * breadth,
+        score: SET_WEIGHT * setScore(set) + (1 - SET_WEIGHT) * breadth,
     };
 }
 
@@ -304,5 +273,11 @@ export const RANKED = eleons
     .sort((a, b) => b.points - a.points);
 
 export const TIER_OF = Object.fromEntries(RANKED.map((r) => [r.e.id, r.tier]));
+
+// Set recomendado para un Eleon que está en cierto nivel
+export function setAtLevel(e, level) {
+    const weak = taken(e).filter((w) => w.mult > 1);
+    return movepool(e, weak, level).set.map((m) => m.id);
+}
 
 export const SET_OF = Object.fromEntries(RANKED.map((r) => [r.e.id, r.moves.set.map((m) => m.id)]));
