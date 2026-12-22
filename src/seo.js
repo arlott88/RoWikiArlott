@@ -125,6 +125,16 @@ const META = {
                 description: "Consulta la Eleonpedia: fichas de Eleon con estadísticas base, evolución, movimientos por nivel, descripción y habilidad pasiva con lo que desbloquea.",
                 h1: "Eleonpedia — Fichas de Eleon",
             },
+            tierlist: {
+                title: "Tier List de Eleon — Ranking por stats, pasiva y tipos",
+                description: "Tier list de Eleon (Roblox) de SSS a F según estadísticas base, pasiva y ventajas y desventajas de tipo.",
+                h1: "Tier List de Eleon",
+            },
+            types: {
+                title: "Tabla de tipos de Eleon — Ventajas y desventajas",
+                description: "Consulta las ventajas y desventajas de cada tipo de Eleon (Roblox).",
+                h1: "Tabla de tipos de Eleon",
+            },
         },
         legal: {
             privacidad: {
@@ -234,6 +244,16 @@ const META = {
                 title: "Eleonpedia — Eleon stats, evolutions, moves and passive",
                 description: "Browse the Eleonpedia: Eleon entries with base stats, evolution, moves learned by level, description and passive ability with what it unlocks.",
                 h1: "Eleonpedia — Eleon entries",
+            },
+            tierlist: {
+                title: "Eleon Tier List — Ranked by stats, passive and types",
+                description: "Eleon (Roblox) tier list from SSS to F based on base stats, passive ability and type strengths and weaknesses.",
+                h1: "Eleon Tier List",
+            },
+            types: {
+                title: "Eleon Type Chart — Strengths and weaknesses",
+                description: "See the strengths and weaknesses of every Eleon (Roblox) type.",
+                h1: "Eleon Type Chart",
             },
         },
         legal: {

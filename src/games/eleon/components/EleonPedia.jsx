@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLang } from "../../../router.jsx";
 import { eleonDetailPath } from "../../../routes.js";
 import eleons from "../data/eleons.js";
+import TierBadge from "./TierBadge.jsx";
 import { TCtx, Tag, TYPE_COLOR } from "./Reference.jsx";
 
 export const STATS = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
@@ -49,6 +50,7 @@ export default function EleonPedia({ t }) {
                   <Link className="el-open" to={eleonDetailPath(lang, e)}>
                     <span className="el-num">#{e.number} · {e.rarity}</span>
                     <strong className="el-name">{e.name}</strong>
+                    <TierBadge t={t} id={e.id} />
                     <span className="el-types">{e.types.map((y) => <Tag key={y} id={y} />)}</span>
                     <span className="el-num">{t(sort === "number" ? "total" : sort)}: {sort === "number" ? total(e) : value(e)}</span>
                   </Link>

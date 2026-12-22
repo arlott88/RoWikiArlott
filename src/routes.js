@@ -15,7 +15,7 @@ export const DEFAULT_LANG = "es";
 
 export const RIDE_TABS = ["wiki", "mutations", "eggs", "compare", "rebirths"];
 export const ANIMON_VIEWS = ["dex", "abilities", "types", "raids", "breed", "nature", "versus", "EVs", "tierlist"];
-export const ELEON_VIEWS = ["pedia"];
+export const ELEON_VIEWS = ["pedia", "tierlist", "types"];
 export const LEGAL_PAGES = ["privacidad", "terminos", "contacto"];
 
 const SEG = {
@@ -193,7 +193,10 @@ export function matchRoute(raw = "/") {
             const view = ANIMON_VIEWS.find((v) => v !== "dex" && s[v] === segs[1]);
             if (view) return make("animon", { view });
         }
-        if (segs[0] === s.eleon && segs[1] === s.pedia) return make("eleon", { view: "pedia" });
+        if (segs[0] === s.eleon) {
+            const view = ELEON_VIEWS.find((v) => s[v] === segs[1]);
+            if (view) return make("eleon", { view });
+        }
     }
 
     if (segs.length === 3) {

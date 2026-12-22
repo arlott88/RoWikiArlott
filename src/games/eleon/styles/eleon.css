@@ -93,3 +93,52 @@
 .el-s-speed { --sc: #d9b726; }
 .el-s-total { --sc: #d6b45a; }
 .el-stat-bar > span { display: block; background: var(--sc, var(--oro)); }
+
+/* Tier list */
+.el-rank {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 8%, transparent) 0%, transparent 45%);
+  border-bottom: 1px solid var(--border);
+}
+.el-rank > b {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 75%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000));
+  color: #0b0a0c;
+  font-weight: 800;
+}
+.el-rank > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.el-tl-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); color: var(--blanco); }
+.el-tl-chip:hover { border-color: var(--c); }
+.el-tl-chip i { width: 9px; height: 9px; border-radius: 50%; }
+.el-tl-chip small { color: var(--tenue); font-size: 0.7rem; }
+
+.el-badge { display: inline-block; padding: 2px 10px; border-radius: 6px; color: #0b0a0c; font-size: 0.8rem; font-weight: 800; }
+
+/* Resumen (tier y enfoque): texto con etiqueta, sin fondo de color para no parecer un tipo */
+.el-info { display: flex; flex-wrap: wrap; gap: 32px; margin: 0 0 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.el-info > div { display: flex; align-items: baseline; gap: 8px; }
+.el-info dt { color: var(--tenue); font-size: 0.85rem; }
+.el-info dd { margin: 0; color: var(--blanco); font-size: 1.05rem; font-weight: 800; }
+
+/* Sección de tipos: una tarjeta por tipo */
+.el-types-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 18px; }
+.el-type-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+.el-type-card h3 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.el-type-card h3 .el-tag { font-size: 1rem; padding: 4px 14px; }
+.el-match { padding-left: 10px; border-left: 3px solid; }
+.el-match-up { border-color: #4eb857; }
+.el-match-down { border-color: #d94b43; }
+.el-match h4 { margin: 0 0 8px; font-size: 0.85rem; }
+.el-match-up h4 { color: #4eb857; }
+.el-match-down h4 { color: #d94b43; }
+.el-match > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.el-match .el-tag { margin: 0; }
