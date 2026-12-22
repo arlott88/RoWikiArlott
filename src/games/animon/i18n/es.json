@@ -851,5 +851,12 @@
   "mascot_breed": "Compara los IV de 2 padres y su cría para saber a cuál reemplazar y guarda tus mejores parejas.",
   "mascot_nature": "Calculadora para deducir la naturaleza de tu Animon.",
   "mascot_EVs": "Los EVs que da cada Animon al derrotarlo.",
-  "mascot_tierlist": "Ranking de Animon según su rendimiento general."
+  "mascot_tierlist": "Ranking de Animon según su rendimiento general.",
+  "vsNeutral": "Sin naturaleza",
+  "vsBetter": "mejor",
+  "vsEmpty": "Elige dos Animon, pon su nivel y sube sus capturas para compararlos.",
+  "vsDraw": "Empate",
+  "vsWins": "gana",
+  "vsTies": "Empates",
+  "vsDetails": "Editar IV, EV y Output"
 }

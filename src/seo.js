@@ -3,6 +3,7 @@
 // Twitter y JSON-LD) + sitemap.xml y robots.txt. Se usa en SSR/prerender y en cliente.
 import dex from "./games/animon/data/anidex.js";
 import abilities from "./games/animon/data/abilities.js";
+import eleons from "./games/eleon/data/eleons.js";
 import rideEs from "./games/ride-and-hatch/i18n/es.json";
 import rideEn from "./games/ride-and-hatch/i18n/en.json";
 import { ECONOMY } from "./games/ride-and-hatch/data/gameData.js";
@@ -10,11 +11,14 @@ import { petIncome } from "./games/ride-and-hatch/utils/statFormulas.js";
 import { GUIDE_CONTENT } from "./components/GameGuide.jsx";
 import {
     ANIMON_DICT,
+    ELEON_DICT,
     SITE_NAME,
     SITE_URL,
     allCanonicalRoutes,
     animonName,
     animonPath,
+    eleonName,
+    eleonPath,
     homePath,
     humanizeEgg,
     pathForRoute,
@@ -27,9 +31,11 @@ const RIDE_DICT = { es: rideEs, en: rideEn };
 const LAST_UPDATE = {
     animon: typeof __LAST_UPDATE_ANIMON__ !== "undefined" && __LAST_UPDATE_ANIMON__ ? __LAST_UPDATE_ANIMON__ : "2026-12-20",
     ride: typeof __LAST_UPDATE_RIDE__ !== "undefined" && __LAST_UPDATE_RIDE__ ? __LAST_UPDATE_RIDE__ : "2026-12-20",
+    eleon: typeof __LAST_UPDATE_ELEON__ !== "undefined" && __LAST_UPDATE_ELEON__ ? __LAST_UPDATE_ELEON__ : "2026-12-20",
 };
 
-const latest = () => (LAST_UPDATE.animon > LAST_UPDATE.ride ? LAST_UPDATE.animon : LAST_UPDATE.ride);
+const latest = () =>
+    Math.max(LAST_UPDATE.animon, LAST_UPDATE.ride, LAST_UPDATE.eleon);
 
 // Etiquetas y descripciones únicas de cada sección estática.
 const META = {
@@ -111,6 +117,13 @@ const META = {
                 title: "Tier List de Animon — Ranking por rendimiento y stats",
                 description: "Tier list de Animon (Roblox) con los 185 Animon clasificados de SSS a F según estadísticas base, habilidad, movimientos, sinergia y cobertura de tipos.",
                 h1: "Tier List de Animon",
+            },
+        },
+        eleon: {
+            pedia: {
+                title: "Eleonpedia — Eleon con stats, evoluciones, movimientos y pasiva",
+                description: "Consulta la Eleonpedia: fichas de Eleon con estadísticas base, evolución, movimientos por nivel, descripción y habilidad pasiva con lo que desbloquea.",
+                h1: "Eleonpedia — Fichas de Eleon",
             },
         },
         legal: {
@@ -216,6 +229,13 @@ const META = {
                 h1: "Animon Tier List",
             },
         },
+        eleon: {
+            pedia: {
+                title: "Eleonpedia — Eleon stats, evolutions, moves and passive",
+                description: "Browse the Eleonpedia: Eleon entries with base stats, evolution, moves learned by level, description and passive ability with what it unlocks.",
+                h1: "Eleonpedia — Eleon entries",
+            },
+        },
         legal: {
             privacidad: {
                 title: "Privacy Policy — RoWikiArlott",
@@ -288,10 +308,12 @@ const GAME_ABOUT = {
     es: {
         ride: { "@type": "VideoGame", name: "Ride and Hatch", gamePlatform: "Roblox" },
         animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
+        eleon: { "@type": "VideoGame", name: "Eleon", gamePlatform: "Roblox" },
     },
     en: {
         ride: { "@type": "VideoGame", name: "Ride and Hatch", gamePlatform: "Roblox" },
         animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
+        eleon: { "@type": "VideoGame", name: "Eleon", gamePlatform: "Roblox" },
     },
 };
 
@@ -355,6 +377,72 @@ function animonDetailMeta(route) {
             "@context": "https://schema.org",
             "@graph": [
                 jsonLdWebPage({ lang, url, name: title, description, about: GAME_ABOUT[lang].animon }),
+                jsonLdBreadcrumb(lang, items),
+            ],
+        },
+    };
+}
+
+function eleonDetailMeta(route) {
+    const { eleon: e, lang } = route;
+    const dict = ELEON_DICT[lang] ?? ELEON_DICT.es;
+    const name = eleonName(e, lang);
+    const typeText = e.types.map((tp) => dict[`tag_${tp}`] ?? tp).join(" / ");
+    const abilityName = dict[`ability.${e.ability}`] ?? e.ability;
+    const totalStats = STAT_KEYS.reduce((sum, key) => sum + (e.baseStats[key] ?? 0), 0);
+    const evolutions = e.evolvesTo.map((ev) => eleons.find((x) => x.id === ev.into)).filter(Boolean);
+    const evoNames = evolutions.map((x) => eleonName(x, lang));
+    const firstLevel = e.evolvesTo[0]?.level;
+
+    let evoText;
+    if (lang === "es") {
+        if (evoNames.length) {
+            evoText = e.evolvesTo.length === 1 && firstLevel
+                ? `evoluciona a ${evoNames[0]} en el nivel ${firstLevel}`
+                : `evoluciona a ${evoNames.join(" o ")}`;
+        } else {
+            evoText = "sin evolución";
+        }
+    } else if (evoNames.length) {
+        evoText = e.evolvesTo.length === 1 && firstLevel
+            ? `evolves into ${evoNames[0]} at level ${firstLevel}`
+            : `evolves into ${evoNames.join(" or ")}`;
+    } else {
+        evoText = "does not evolve";
+    }
+
+    const num = e.number ?? e.id;
+    const baseTitle = `${name} (#${num})`;
+    const suffixes = lang === "es"
+        ? [" — Stats, tipo y movimientos | Eleon", " — Stats y movimientos | Eleon", " — Stats y tipo | Eleon", " — Stats y tipo"]
+        : [" — Stats, type and moves | Eleon", " — Stats and moves | Eleon", " — Stats and type | Eleon", " — Stats and type"];
+    const title = baseTitle + (suffixes.find((s) => baseTitle.length + s.length <= 60) ?? "");
+    const description = clip(lang === "es"
+        ? `Ficha de ${name} (#${num}) en Eleonpedia: tipo ${typeText}, pasiva ${abilityName}, ${totalStats} de stats base y ${evoText}. Consulta sus movimientos, evolución y descripción.`
+        : `${name} (#${num}) in Eleonpedia: ${typeText} type, ${abilityName} passive, ${totalStats} base stats and ${evoText}. View moves, evolution and description.`);
+    const h1 = `${name} (#${num})`;
+    const path = pathForRoute(route, lang);
+    const url = absUrl(path);
+    const items = [
+        { name: lang === "es" ? "Inicio" : "Home", path: homePath(lang) },
+        { name: "Eleon", path: eleonPath(lang) },
+        { name: "Eleonpedia", path: eleonPath(lang, "pedia") },
+        { name, path },
+    ];
+    return {
+        lang,
+        title,
+        description,
+        h1,
+        robots: "index, follow, max-image-preview:large",
+        canonical: url,
+        alternates: alternatesFor(route),
+        ogType: "article",
+        ogImage: `${SITE_URL}/Arlott.png`,
+        jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+                jsonLdWebPage({ lang, url, name: title, description, about: GAME_ABOUT[lang].eleon }),
                 jsonLdBreadcrumb(lang, items),
             ],
         },
@@ -426,6 +514,7 @@ export function buildMeta(route) {
     const base = META[lang];
 
     if (route.kind === "animon-detail") return animonDetailMeta(route);
+    if (route.kind === "eleon-detail") return eleonDetailMeta(route);
     if (route.kind === "ride-pet") return ridePetMeta(route);
 
     if (route.kind === "not-found") {
@@ -464,6 +553,10 @@ export function buildMeta(route) {
         if (route.view !== "dex") items.push({ name: "Animon", path: animonPath(lang) });
         items.push({ name: data.h1, path: animonPath(lang, route.view) });
         if (route.view === "dex") faqGame = "animon";
+    } else if (route.kind === "eleon") {
+        data = base.eleon[route.view];
+        about = GAME_ABOUT[lang].eleon;
+        items = [{ name: lang === "es" ? "Inicio" : "Home", path: homePath(lang) }, { name: data.h1, path: eleonPath(lang, route.view) }];
     } else {
         data = base.legal[route.page];
         items = [
@@ -645,6 +738,7 @@ const escXml = (value) =>
 function lastmodFor(route) {
     if (route.kind === "ride" || route.kind === "ride-pet") return LAST_UPDATE.ride;
     if (route.kind === "animon" || route.kind === "animon-detail") return LAST_UPDATE.animon;
+    if (route.kind === "eleon" || route.kind === "eleon-detail") return LAST_UPDATE.eleon;
     return latest();
 }
 
@@ -652,8 +746,10 @@ function sitemapPolicy(route) {
     if (route.kind === "home") return { changefreq: "weekly", priority: "1.0" };
     if (route.kind === "ride" && route.tab === "wiki") return { changefreq: "weekly", priority: "0.9" };
     if (route.kind === "animon" && route.view === "dex") return { changefreq: "weekly", priority: "0.9" };
-    if (route.kind === "ride" || route.kind === "animon") return { changefreq: "monthly", priority: "0.7" };
+    if (route.kind === "eleon" && route.view === "pedia") return { changefreq: "weekly", priority: "0.9" };
+    if (route.kind === "ride" || route.kind === "animon" || route.kind === "eleon") return { changefreq: "monthly", priority: "0.7" };
     if (route.kind === "animon-detail") return { changefreq: "monthly", priority: "0.6" };
+    if (route.kind === "eleon-detail") return { changefreq: "monthly", priority: "0.6" };
     if (route.kind === "ride-pet") return { changefreq: "monthly", priority: "0.5" };
     return { changefreq: "yearly", priority: "0.2" };
 }

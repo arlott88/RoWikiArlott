@@ -5,6 +5,7 @@ import Sidebar from "./Sidebar.jsx";
 import RideApp from "./games/ride-and-hatch/RideApp.jsx";
 import { LanguageSelector } from "./i18n.jsx";
 import AnimonApp from "./games/animon/AnimonApp.jsx";
+import EleonApp from "./games/eleon/EleonApp.jsx";
 import LastUpdate from "./components/LastUpdate.jsx";
 import GameGuide from "./components/GameGuide.jsx";
 import LegalPage from "./components/LegalPage.jsx";
@@ -20,6 +21,7 @@ import { buildMeta, applyMetaClient } from "./seo.js";
 const LAST_UPDATES = {
     ride: __LAST_UPDATE_RIDE__ ?? "2026-12-20",
     animon: __LAST_UPDATE_ANIMON__ ?? "2026-12-20",
+    eleon: __LAST_UPDATE_ELEON__ ?? "2026-12-20",
 };
 
 export default function App() {
@@ -27,9 +29,10 @@ export default function App() {
     const meta = useMemo(() => buildMeta(route), [route]);
     const isRide = route.kind === "ride" || route.kind === "ride-pet";
     const isAnimon = route.kind === "animon" || route.kind === "animon-detail";
-    const isGame = isRide || isAnimon;
-    const activeGame = isRide ? "ride" : isAnimon ? "animon" : "";
-    const themeGame = isAnimon ? "animon" : "ride";
+    const isEleon = route.kind === "eleon" || route.kind === "eleon-detail";
+    const isGame = isRide || isAnimon || isEleon;
+    const activeGame = isRide ? "ride" : isAnimon ? "animon" : isEleon ? "eleon" : "";
+    const themeGame = isAnimon ? "animon" : isEleon ? "eleon" : "ride";
 
     useEffect(() => {
         applyMetaClient(meta);
@@ -52,7 +55,7 @@ export default function App() {
                 {isGame && (
                     <>
                         <h1 className="rw-sr-only">{meta.h1}</h1>
-                        {isRide ? <RideApp route={route} /> : <AnimonApp route={route} />}
+                        {isRide ? <RideApp route={route} /> : isAnimon ? <AnimonApp route={route} /> : <EleonApp route={route} />}
                         <GameGuide game={activeGame} />
                     </>
                 )}

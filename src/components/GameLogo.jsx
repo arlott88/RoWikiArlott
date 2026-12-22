@@ -7,6 +7,7 @@
 //   npm install @fontsource/lilita-one @fontsource/titan-one
 import "@fontsource/lilita-one";
 import "@fontsource/titan-one";
+import eleonImg from "../assets/eleons.png";
 
 // Ancho en px de cada logo dentro del sidebar. Cambia estos números para agrandar o achicar.
 const WIDTH = { animon: 128, ride: 84 };
@@ -218,7 +219,19 @@ function RideLogo({ name }) {
     );
 }
 
-const LOGOS = { ride: RideLogo, animon: AnimonLogo };
+// ELEON: imagen sin fondo (src/assets/eleons.png)
+function EleonLogo({ name }) {
+    return (
+        <img
+            src={eleonImg}
+            alt={name}
+            className="rw-game-logo"
+            style={{ width: "100%", height: "auto", maxHeight: 90, objectFit: "contain", objectPosition: "center" }}
+        />
+    );
+}
+
+const LOGOS = { ride: RideLogo, animon: AnimonLogo, eleon: EleonLogo };
 
 export const hasLogo = (id) => id in LOGOS;
 

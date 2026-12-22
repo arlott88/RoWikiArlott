@@ -851,5 +851,12 @@
   "mascot_breed": "Compare the IVs of 2 parents and their baby to see which to replace, and save your best pairs.",
   "mascot_nature": "Calculator to work out your Animon's nature.",
   "mascot_EVs": "The EVs each Animon gives when defeated.",
-  "mascot_tierlist": "Ranking of Animon by overall performance."
+  "mascot_tierlist": "Ranking of Animon by overall performance.",
+  "vsNeutral": "No nature",
+  "vsBetter": "better",
+  "vsEmpty": "Pick two Animon, set their level and upload their screenshots to compare them.",
+  "vsDraw": "Draw",
+  "vsWins": "wins",
+  "vsTies": "Ties",
+  "vsDetails": "Edit IV, EV and Output"
 }

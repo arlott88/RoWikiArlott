@@ -168,22 +168,23 @@ function SlotCard({ t, title, slot, patch, onClear, active, onActive, badge }) {
                 </div>
             </div>
 
-            <div className="an-breed-scan">
-                <label className="rh-chip" style={{ cursor: "pointer" }}>
-                    {t("nScan", "Subir captura")}
-                    <input
-                        type="file"
-                        accept="image/*"
-                        hidden
-                        disabled={BUSY.includes(scan)}
-                        onChange={(e) => {
-                            readImage(e.target.files[0]);
-                            e.target.value = "";
-                        }}
-                    />
-                </label>
-                <span className="rh-meta" role="status">{status}</span>
-            </div>
+            <label className="vs-drop">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3" />
+                </svg>
+                <b>{t("nScan", "Subir captura")}</b>
+                <input
+                    type="file"
+                    accept="image/*"
+                    className="vs-file"
+                    disabled={BUSY.includes(scan)}
+                    onChange={(e) => {
+                        readImage(e.target.files[0]);
+                        e.target.value = "";
+                    }}
+                />
+            </label>
+            <p className="vs-status" role="status">{status}</p>
 
             <div className="an-breed-ivs">
                 {STATS.map((k, j) => (
@@ -583,47 +584,47 @@ export default function Breeding({ t }) {
                     <div className="rh-scroll an-breed-table">
                         <table className="rh-table">
                             <thead>
-                                <tr>
-                                    <th>{t("stat")}</th>
-                                    <th>{t("bParent1")}</th>
-                                    <th>{t("bParent2")}</th>
-                                    <th>{t("bChild")}</th>
-                                    <th>
-                                        {isTie
-                                            ? t("bVsParent1")
-                                            : fill(t("bVsWeak"), { parent: weakerName })}
-                                    </th>
-                                </tr>
+                            <tr>
+                                <th>{t("stat")}</th>
+                                <th>{t("bParent1")}</th>
+                                <th>{t("bParent2")}</th>
+                                <th>{t("bChild")}</th>
+                                <th>
+                                    {isTie
+                                        ? t("bVsParent1")
+                                        : fill(t("bVsWeak"), { parent: weakerName })}
+                                </th>
+                            </tr>
                             </thead>
                             <tbody>
-                                {STATS.map((k, i) => {
-                                    const v1 = clamp(p1.ivs[i]);
-                                    const v2 = clamp(p2.ivs[i]);
-                                    const vc = clamp(child.ivs[i]);
-                                    const vw = weakerIdx === 0 ? v1 : v2;
-                                    const best = Math.max(v1, v2, vc);
-                                    const statDiff = vc - vw;
-                                    return (
-                                        <tr key={k}>
-                                            <td>{t(k)}</td>
-                                            <td className={v1 === best ? "up" : ""}>{v1}</td>
-                                            <td className={v2 === best ? "up" : ""}>{v2}</td>
-                                            <td className={vc === best ? "up" : ""}>{vc}</td>
-                                            <td className={statDiff > 0 ? "up" : statDiff < 0 ? "an-down" : ""}>
-                                                {statDiff > 0 ? `+${statDiff}` : statDiff}
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                                <tr>
-                                    <td><strong>{t("total")}</strong></td>
-                                    <td className={s1 >= s2 && s1 >= sc ? "up" : ""}><strong>{s1}</strong></td>
-                                    <td className={s2 >= s1 && s2 >= sc ? "up" : ""}><strong>{s2}</strong></td>
-                                    <td className={sc >= s1 && sc >= s2 ? "up" : ""}><strong>{sc}</strong></td>
-                                    <td className={diff > 0 ? "up" : diff < 0 ? "an-down" : ""}>
-                                        <strong>{diff > 0 ? `+${diff}` : diff}</strong>
-                                    </td>
-                                </tr>
+                            {STATS.map((k, i) => {
+                                const v1 = clamp(p1.ivs[i]);
+                                const v2 = clamp(p2.ivs[i]);
+                                const vc = clamp(child.ivs[i]);
+                                const vw = weakerIdx === 0 ? v1 : v2;
+                                const best = Math.max(v1, v2, vc);
+                                const statDiff = vc - vw;
+                                return (
+                                    <tr key={k}>
+                                        <td>{t(k)}</td>
+                                        <td className={v1 === best ? "up" : ""}>{v1}</td>
+                                        <td className={v2 === best ? "up" : ""}>{v2}</td>
+                                        <td className={vc === best ? "up" : ""}>{vc}</td>
+                                        <td className={statDiff > 0 ? "up" : statDiff < 0 ? "an-down" : ""}>
+                                            {statDiff > 0 ? `+${statDiff}` : statDiff}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            <tr>
+                                <td><strong>{t("total")}</strong></td>
+                                <td className={s1 >= s2 && s1 >= sc ? "up" : ""}><strong>{s1}</strong></td>
+                                <td className={s2 >= s1 && s2 >= sc ? "up" : ""}><strong>{s2}</strong></td>
+                                <td className={sc >= s1 && sc >= s2 ? "up" : ""}><strong>{sc}</strong></td>
+                                <td className={diff > 0 ? "up" : diff < 0 ? "an-down" : ""}>
+                                    <strong>{diff > 0 ? `+${diff}` : diff}</strong>
+                                </td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>

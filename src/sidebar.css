@@ -1,0 +1,51 @@
+/* Menú de juegos en tarjetas. ".rw-sidebar" delante para ganar a App.css */
+.rw-sidebar .rw-section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 2px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.rw-section-label svg { width: 18px; height: 18px; color: var(--oro); }
+
+.rw-sidebar.is-open .rw-nav-list { gap: 14px; }
+
+.rw-sidebar.is-open .rw-game-btn {
+    min-height: 130px;
+    padding: 16px 14px 12px 18px;
+    background: #1a1b22;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.rw-sidebar.is-open .rw-game-btn:hover { background: #20212a; }
+.rw-sidebar.is-open .rw-game-btn.on {
+    background: linear-gradient(135deg, rgba(214, 180, 90, 0.16), #1a1b22 70%);
+    border-color: rgba(214, 180, 90, 0.7);
+    box-shadow: 0 0 16px rgba(214, 180, 90, 0.22);
+}
+.rw-sidebar.is-open .rw-game-btn.on::before { top: 12px; bottom: 12px; width: 4px; }
+
+.rw-sidebar.is-open .rw-game-info { gap: 12px; align-items: center; }
+.rw-game-info .rw-game-logo { margin: auto; }
+
+.rw-tags { display: flex; flex-wrap: wrap; gap: 6px; align-self: stretch; }
+.rw-game-info .rw-tags small {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+}
+.rw-next { flex-shrink: 0; color: var(--tenue); }
+
+/* Móvil: la barra va en horizontal, así que se compacta */
+@media (max-width: 820px) {
+    .rw-sidebar.is-open .rw-nav-list { gap: 6px; }
+    .rw-sidebar.is-open .rw-game-btn { min-height: 0; padding: 6px 10px; }
+    .rw-sidebar .rw-tags, .rw-sidebar .rw-next { display: none; }
+    .rw-sidebar .rw-game-info .rw-game-logo { max-height: 30px !important; width: auto !important; }
+}

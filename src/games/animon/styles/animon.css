@@ -346,11 +346,55 @@
     font-weight: 700;
 }
 
-.an-vs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 20px; align-items: start; }
-.an-vs > article { min-width: 0; }
-.an-vs-on { border-color: var(--accent); }
-.an-vs-in { width: 60px; min-width: 0; }
-.an-vs-table td, .an-vs-table th { padding-left: 6px; padding-right: 6px; }
+/* Comparador de Animon */
+.vs { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.vs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vs-head h2 { margin: 0; color: var(--blanco); }
+
+.vs-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+.vs-summary b { color: var(--blanco); }
+.vs-summary em { color: var(--oro); font-style: normal; font-weight: 700; }
+.vs-summary span { color: var(--tenue); }
+
+.vs-c0, .vs-v0 { --side: #7fa7c9; }
+.vs-c1, .vs-v1 { --side: #c98f72; }
+
+.vs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
+.vs-card { min-width: 0; padding: 14px; background: var(--panel); border: 1px solid var(--border); border-top: 2px solid var(--side); border-radius: 8px; }
+.vs-card.on { border-color: var(--border-strong); border-top-color: var(--side); }
+.vs-card h3 { margin: 0 0 10px; color: var(--side); font-size: 1rem; }
+
+.vs-form { display: flex; flex-wrap: wrap; gap: 10px; }
+.vs-fields { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 8px; flex: 3 1 240px; min-width: 0; }
+.vs-pick, .vs-pick .an-picker { min-width: 0; }
+.vs-level { width: 100%; min-width: 0; }
+.vs-nature { grid-column: 1 / -1; width: 100%; min-width: 0; }
+
+.vs-drop { display: flex; flex: 1 1 120px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; padding: 8px; border: 1px dashed var(--border-strong); border-radius: 8px; color: var(--oro); font-size: 0.85rem; text-align: center; cursor: pointer; }
+.vs-drop:hover, .vs-drop:focus-within { border-color: var(--oro); }
+.vs-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.vs-status { margin: 8px 0 0; color: var(--tenue); font-size: 0.8rem; }
+
+.vs-edit { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 0.82rem; }
+.vs-edit th, .vs-edit td { padding: 4px 3px; text-align: center; font-weight: 500; }
+.vs-edit th[scope="row"] { text-align: left; }
+.vs-in { width: 58px; min-width: 0; text-align: center; }
+
+.vs-toggle { display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--tenue); font-size: 0.85rem; cursor: pointer; }
+.vs-toggle input { accent-color: var(--oro); }
+
+.vs-table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.vs-table th, .vs-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: center; }
+.vs-table th { font-weight: 500; color: var(--tenue); }
+.vs-table thead .vs-v0, .vs-table thead .vs-v1 { color: var(--side); border-bottom: 2px solid var(--side); overflow-wrap: anywhere; }
+.vs-table td.vs-v0 { text-align: right; }
+.vs-table td.vs-v1 { text-align: left; }
+.vs-table tbody td { color: color-mix(in srgb, var(--blanco) 70%, var(--panel)); }
+.vs-table tbody td.win { color: var(--oro); font-weight: 700; }
+.vs-table td.vs-v0.win::after { content: " •"; }
+.vs-table td.vs-v1.win::before { content: "• "; }
+.vs-table tfoot th, .vs-table tfoot td { color: var(--blanco); font-weight: 700; }
+.vs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Filas desplegables en la tabla de movimientos */
 .an-move-row { cursor: pointer; }
@@ -693,3 +737,50 @@
     .an-breed-plus { justify-self: center; }
     .an-breed-child > article { width: 100%; }
 }
+
+/* ===== Color y vida: Comparador, Naturaleza y Crianza ===== */
+.vs-c0, .vs-v0 { --side: #54c4ff; }
+.vs-c1, .vs-v1 { --side: #ff9a57; }
+
+.vs-card,
+.an-breed-tree article.an-abil-card {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--side) 16%, var(--panel)), var(--panel) 45%);
+    border: 1px solid color-mix(in srgb, var(--side) 35%, var(--border));
+    border-top: 3px solid var(--side);
+    border-radius: 12px;
+}
+.vs-card.on,
+.an-breed-tree article.an-vs-on {
+    border-color: var(--side);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--side) 22%, transparent);
+}
+.vs-card h3, .an-breed-tree article h3 { color: var(--side); font-weight: 800; }
+
+.vs-summary {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--oro) 20%, var(--panel)), var(--panel) 75%);
+    border-color: color-mix(in srgb, var(--oro) 45%, var(--border));
+    border-left: 4px solid var(--oro);
+    font-size: 1.05rem;
+}
+.vs-table thead .vs-v0, .vs-table thead .vs-v1 { background: color-mix(in srgb, var(--side) 16%, var(--panel)); font-weight: 800; }
+.vs-table tbody td { color: var(--blanco); }
+.vs-table tbody td.win { color: var(--side); background: color-mix(in srgb, var(--side) 12%, transparent); font-size: 1.08rem; }
+
+/* Botón de captura relleno en dorado */
+.vs-drop { border-color: color-mix(in srgb, var(--oro) 60%, transparent); background: color-mix(in srgb, var(--oro) 8%, transparent); }
+.vs-drop b, .an-breed-scan label.rh-chip {
+    padding: 5px 12px;
+    border-radius: 7px;
+    border: 0;
+    background: var(--oro);
+    color: #16120a;
+    font-weight: 800;
+}
+
+/* Crianza: un color por tarjeta */
+.an-breed-parents > article:first-child { --side: #54c4ff; }
+.an-breed-parents > article:last-child { --side: #ff9a57; }
+.an-breed-child > article { --side: #5ee6a0; }
+.an-breed-tree article.an-abil-card { padding: 12px 14px; }
+.an-breed-total strong { color: var(--side); font-size: 1.05rem; }
+.an-breed-tree .an-iv > span:first-child { color: var(--blanco); }

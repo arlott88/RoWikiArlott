@@ -2,8 +2,11 @@
 // Se comparte entre cliente, servidor (SSR) y el generador de sitemap.
 import dex from "./games/animon/data/anidex.js";
 import { PETS } from "./games/ride-and-hatch/data/petsData.js";
+import eleons from "./games/eleon/data/eleons.js";
 import animonEs from "./games/animon/i18n/es.json";
 import animonEn from "./games/animon/i18n/en.json";
+import eleonEs from "./games/eleon/i18n/es.json";
+import eleonEn from "./games/eleon/i18n/en.json";
 
 export const SITE_URL = "https://www.rowikiarlott.top";
 export const SITE_NAME = "RoWikiArlott";
@@ -12,6 +15,7 @@ export const DEFAULT_LANG = "es";
 
 export const RIDE_TABS = ["wiki", "mutations", "eggs", "compare", "rebirths"];
 export const ANIMON_VIEWS = ["dex", "abilities", "types", "raids", "breed", "nature", "versus", "EVs", "tierlist"];
+export const ELEON_VIEWS = ["pedia"];
 export const LEGAL_PAGES = ["privacidad", "terminos", "contacto"];
 
 const SEG = {
@@ -32,6 +36,8 @@ const SEG = {
         versus: "comparador",
         EVs: "evs",
         tierlist: "tier-list",
+        eleon: "eleon",
+        pedia: "pedia",
         privacidad: "privacidad",
         terminos: "terminos",
         contacto: "contacto",
@@ -53,6 +59,8 @@ const SEG = {
         versus: "comparator",
         EVs: "evs",
         tierlist: "tier-list",
+        eleon: "eleon",
+        pedia: "pedia",
         privacidad: "privacy",
         terminos: "terms",
         contacto: "contact",
@@ -60,8 +68,10 @@ const SEG = {
 };
 
 export const ANIMON_DICT = { es: animonEs, en: animonEn };
+export const ELEON_DICT = { es: eleonEs, en: eleonEn };
 
 export const animonName = (a, lang = DEFAULT_LANG) => ANIMON_DICT[lang]?.[`animon.${a.id}`] ?? a.name;
+export const eleonName = (e, lang = DEFAULT_LANG) => ELEON_DICT[lang]?.[`eleon.${e.id}`] ?? e.name;
 
 export const slugify = (value) =>
     String(value ?? "")
@@ -100,6 +110,12 @@ export const animonPath = (lang = DEFAULT_LANG, view = "dex") =>
 export const animonDetailPath = (lang = DEFAULT_LANG, animon) =>
     `${prefix(lang)}/${SEG[lang].animon}/${SEG[lang].dex}/${animon.id}-${slugify(animonName(animon, lang))}`;
 
+export const eleonPath = (lang = DEFAULT_LANG, view = "pedia") =>
+    `${prefix(lang)}/${SEG[lang].eleon}${view && view !== "pedia" ? `/${SEG[lang][view]}` : ""}`;
+
+export const eleonDetailPath = (lang = DEFAULT_LANG, eleon) =>
+    `${prefix(lang)}/${SEG[lang].eleon}/${SEG[lang].pedia}/${eleon.id}-${slugify(eleonName(eleon, lang))}`;
+
 export const legalPath = (lang = DEFAULT_LANG, page = "privacidad") =>
     `${prefix(lang)}/${SEG[lang][page]}`;
 
@@ -116,6 +132,10 @@ export function pathForRoute(route, lang = route.lang) {
             return animonPath(lang, route.view);
         case "animon-detail":
             return animonDetailPath(lang, route.animon);
+        case "eleon":
+            return eleonPath(lang, route.view);
+        case "eleon-detail":
+            return eleonDetailPath(lang, route.eleon);
         case "legal":
             return legalPath(lang, route.page);
         default:
@@ -159,6 +179,7 @@ export function matchRoute(raw = "/") {
     if (segs.length === 1) {
         if (segs[0] === s.ride) return make("ride", { tab: "wiki" });
         if (segs[0] === s.animon) return make("animon", { view: "dex" });
+        if (segs[0] === s.eleon) return make("eleon", { view: "pedia" });
         const page = LEGAL_PAGES.find((p) => s[p] === segs[0]);
         if (page) return make("legal", { page });
     }
@@ -172,6 +193,7 @@ export function matchRoute(raw = "/") {
             const view = ANIMON_VIEWS.find((v) => v !== "dex" && s[v] === segs[1]);
             if (view) return make("animon", { view });
         }
+        if (segs[0] === s.eleon && segs[1] === s.pedia) return make("eleon", { view: "pedia" });
     }
 
     if (segs.length === 3) {
@@ -185,6 +207,12 @@ export function matchRoute(raw = "/") {
             // Solo el slug canónico (id-nombre en el idioma de la URL); variantes dan 404.
             const canonical = animon && `${animon.id}-${slugify(animonName(animon, lang))}`;
             if (animon && segs[2] === canonical) return make("animon-detail", { animon });
+        }
+        if (segs[0] === s.eleon && segs[1] === s.pedia) {
+            const m = /^(\d+)(?:-|$)/.exec(segs[2]);
+            const eleon = m ? eleons.find((x) => x.id === Number(m[1])) : null;
+            const canonical = eleon && `${eleon.id}-${slugify(eleonName(eleon, lang))}`;
+            if (eleon && segs[2] === canonical) return make("eleon-detail", { eleon });
         }
     }
 
@@ -201,6 +229,8 @@ export function allCanonicalRoutes() {
         for (const pet of Object.values(PETS)) list.push({ kind: "ride-pet", lang, pet, path: petDetailPath(lang, pet) });
         for (const view of ANIMON_VIEWS) list.push({ kind: "animon", lang, view, path: animonPath(lang, view) });
         for (const animon of dex) list.push({ kind: "animon-detail", lang, animon, path: animonDetailPath(lang, animon) });
+        for (const view of ELEON_VIEWS) list.push({ kind: "eleon", lang, view, path: eleonPath(lang, view) });
+        for (const eleon of eleons) list.push({ kind: "eleon-detail", lang, eleon, path: eleonDetailPath(lang, eleon) });
         for (const page of LEGAL_PAGES) list.push({ kind: "legal", lang, page, path: legalPath(lang, page) });
     }
     return list;

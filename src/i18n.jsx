@@ -15,6 +15,8 @@ const SHARED = {
         "game.ride.tag": "Calculadora + Wiki",
         "game.animon.name": "Animon",
         "game.animon.tag": "Wiki",
+        "game.eleon.name": "Eleon",
+        "game.eleon.tag": "Wiki",
         "lastUpdate": "Última actualización",
     },
     en: {
@@ -27,6 +29,8 @@ const SHARED = {
         "game.ride.tag": "Calculator + Wiki",
         "game.animon.name": "Animon",
         "game.animon.tag": "Wiki",
+        "game.eleon.name": "Eleon",
+        "game.eleon.tag": "Wiki",
         "lastUpdate": "Last update",
     },
 };

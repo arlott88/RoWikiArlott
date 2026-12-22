@@ -6,6 +6,7 @@ import { AnimonPicker } from "./Reference.jsx";
 import { scanStats } from "./statsScan.js";
 
 const blank = () => STATS.map(() => "");
+const emptyVals = () => ({ iv: blank(), trained: blank(), out: blank() });
 // La naturaleza nunca cambia los PS
 const AFFECTED = STATS.filter((k) => k !== "hp");
 const BUSY = ["load", "find", "read"];
@@ -13,7 +14,7 @@ const BUSY = ["load", "find", "read"];
 export default function Nature({ t }) {
     const [id, setId] = useState("");
     const [level, setLevel] = useState("");
-    const [vals, setVals] = useState(() => ({ iv: blank(), trained: blank(), out: blank() }));
+    const [vals, setVals] = useState(emptyVals);
     const [scan, setScan] = useState(""); // "", load, find, read, done, fail, notImage
     const busy = useRef(false);
 
@@ -49,6 +50,7 @@ export default function Nature({ t }) {
 
     const a = dex.find((x) => String(x.id) === id);
     const set = (key, i, v) => setVals((all) => ({ ...all, [key]: all[key].map((x, j) => (j === i ? v : x)) }));
+    const clear = () => { setId(""); setLevel(""); setVals(emptyVals()); setScan(""); };
     const base = a && Number(level) >= 1;
     const calc = (k, nature, trained) => {
         const j = STATS.indexOf(k);
@@ -66,47 +68,59 @@ export default function Nature({ t }) {
         const [name, plus, minus] = NATURES[i];
         return plus ? `${name} (▲ ${t(plus)}, ▼ ${t(minus)})` : t("nNeutral");
     }))];
-    const field = (key, i) => (
-        <td><input className="rh-input an-num-in" type="number" min="0" aria-label={`${t(STATS[i])} ${key}`} value={vals[key][i]} onChange={(e) => set(key, i, e.target.value)} /></td>
+    const field = (key, label, i) => (
+        <td><input className="rh-input vs-in" type="number" min="0" max={key === "iv" ? 32 : undefined} aria-label={`${t(STATS[i])} ${label}`} value={vals[key][i]} onChange={(e) => set(key, i, e.target.value)} /></td>
     );
 
     return (
-        <section className="rh-panel" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); readImage(e.dataTransfer.files[0]); }}>
-            <div className="rh-head"><h2>{t("nature")}</h2></div>
-            <p>{t("nIntro")}</p>
-            <div className="rh-row">
-                <label className="rh-chip" style={{ cursor: "pointer" }}>
-                    {t("nScan", "Subir captura")}
-                    <input type="file" accept="image/*" hidden disabled={BUSY.includes(scan)} onChange={(e) => { readImage(e.target.files[0]); e.target.value = ""; }} />
-                </label>
-                <span className="rh-meta" role="status">{scan ? t("nScan_" + scan, scan) : t("nScanHint", "o pégala con Ctrl+V, o arrástrala aquí")}</span>
+        <section className="vs" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); readImage(e.dataTransfer.files[0]); }}>
+            <div className="vs-head">
+                <h2>{t("nature")}</h2>
+                <button className="rh-chip" onClick={clear}>{t("clear")}</button>
             </div>
-            <AnimonPicker t={t} value={id} onChange={setId} />
-            <label className="an-field">{t("level")}<input className="rh-input an-num-in" type="number" min="1" max="100" value={level} onChange={(e) => setLevel(e.target.value)} /></label>
-            <div className="rh-scroll">
-                <table className="rh-table">
-                    <thead><tr><th>{t("stat")}</th><th>IV (BASE)</th><th>TRAINED</th><th>{t("nExpected")}</th><th>OUTPUT</th></tr></thead>
-                    <tbody>
-                    {STATS.map((k, i) => (
-                        <tr key={k}>
-                            <td>{t(k)}</td>
-                            {field("iv", i)}{field("trained", i)}
-                            <td>{base && vals.iv[i] !== "" ? calc(k) : "—"}</td>
-                            {field("out", i)}
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
+
+            <div className="vs-summary" aria-live="polite">
+                {!used.length && <span>{t("nFill")}</span>}
+                {used.length > 0 && !names.length && <span>{t("nNone")}</span>}
+                {names.length > 0 && (
+                    <>
+                        <span>{t(names.length > 1 ? "nSeveral" : "nResult")}</span>
+                        {names.map((n) => <b key={n}>{n}</b>)}
+                        {approx && <span>{t("nApprox")}</span>}
+                    </>
+                )}
             </div>
-            {!used.length && <p className="rh-empty">{t("nFill")}</p>}
-            {used.length > 0 && !names.length && <p className="rh-empty">{t("nNone")}</p>}
-            {names.length > 0 && (
-                <>
-                    <h3>{t(names.length > 1 ? "nSeveral" : "nResult")}</h3>
-                    <ul>{names.map((n) => <li key={n}><b>{n}</b></li>)}</ul>
-                    {approx && <p className="rh-meta">{t("nApprox")}</p>}
-                </>
-            )}
+
+            <article className="vs-card" style={{ "--side": "var(--oro)" }}>
+                <div className="vs-form">
+                    <div className="vs-fields">
+                        <div className="vs-pick"><AnimonPicker t={t} value={id} onChange={setId} /></div>
+                        <input className="rh-input vs-level" type="number" min="1" max="100" placeholder={t("level")} aria-label={t("level")}
+                               value={level} onChange={(e) => setLevel(e.target.value)} />
+                    </div>
+                    <label className="vs-drop">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3" /></svg>
+                        <b>{t("nScan", "Subir captura")}</b>
+                        <input type="file" accept="image/*" className="vs-file" disabled={BUSY.includes(scan)} onChange={(e) => { readImage(e.target.files[0]); e.target.value = ""; }} />
+                    </label>
+                </div>
+                <p className="vs-status" role="status">{scan ? t("nScan_" + scan, scan) : t("nScanHint", "o pégala con Ctrl+V, o arrástrala aquí")}</p>
+                <p className="vs-status">{t("nIntro")}</p>
+                <div className="rh-scroll">
+                    <table className="vs-edit">
+                        <thead><tr><th>{t("stat")}</th><th>IV</th><th>Trained</th><th>Output</th><th>{t("nExpected")}</th></tr></thead>
+                        <tbody>
+                        {STATS.map((k, i) => (
+                            <tr key={k}>
+                                <th scope="row">{t(k)}</th>
+                                {field("iv", "IV", i)}{field("trained", "Trained", i)}{field("out", "Output", i)}
+                                <td style={{ color: "var(--oro)" }}>{base && vals.iv[i] !== "" ? calc(k) : "—"}</td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
         </section>
     );
 }

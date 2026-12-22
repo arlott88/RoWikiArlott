@@ -1,0 +1,59 @@
+import { Link, useLang } from "../../../router.jsx";
+import { eleonPath, eleonDetailPath } from "../../../routes.js";
+import eleons from "../data/eleons.js";
+import moves from "../data/moves.js";
+import { STATS, total } from "./EleonPedia.jsx";
+import { TCtx, Panel, MoveTable, Tag } from "./Reference.jsx";
+
+const byId = Object.fromEntries(eleons.map((e) => [e.id, e]));
+const moveById = Object.fromEntries(moves.map((m) => [m.id, m]));
+
+export function Detail({ t, id }) {
+  const lang = useLang();
+  const e = byId[id];
+  const rows = e.learnset.map(([level, m]) => ({ ...moveById[m], level, name: t(`move.${m}`, m), description: t(`moveDesc.${m}`, moveById[m]?.description) }));
+  const from = eleons.filter((x) => x.evolvesTo.some((v) => v.into === e.id));
+  const link = (x) => <Link className="rh-chip" to={eleonDetailPath(lang, x)}>{x.name}</Link>;
+  const passive = (label, name) => name && (
+      <p><b>{t(label)}:</b> {t(`ability.${name}`, name)}<span className="el-desc">{t(`abilityDesc.${name}`, "")}</span></p>
+  );
+
+  return (
+      <TCtx.Provider value={t}>
+        <div><Link className="rh-chip" to={eleonPath(lang, "pedia")}>← {t("back")}</Link></div>
+        <section className="rh-panel">
+          <div className="rh-head"><h2>#{e.number} {e.name}</h2><span>{e.types.map((x) => <Tag key={x} id={x} />)}</span></div>
+          <div className="rh-cols">
+            <div className="rh-col el-stats">
+              {[...STATS, "total"].map((s) => {
+                const v = s === "total" ? total(e) : e.baseStats[s];
+                const pct = Math.min(100, (v / (s === "total" ? 900 : 180)) * 100);
+                return (
+                    <div key={s} className={`el-stat el-s-${s}`}>
+                      <span className="el-stat-lbl">{t(s)}</span>
+                      <b className="el-stat-val">{v}</b>
+                      <span className="el-stat-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
+                    </div>
+                );
+              })}
+            </div>
+            <div className="rh-col">
+              <p className="el-desc">{t(`desc.${e.id}`, e.description)}</p>
+              {passive("ability", e.ability)}
+              {passive("hidden", e.hidden)}
+              <p>{t("catchRate")}: <b>{e.catchRate}</b><br />{t("baseExp")}: <b>{e.baseExp}</b></p>
+              {e.formOf && byId[e.formOf] && <div className="rh-row">{t("formOf")} {link(byId[e.formOf])}</div>}
+              {from.map((x) => <div key={x.id} className="rh-row">{t("evolvesFrom")} {link(x)}</div>)}
+              {e.evolvesTo.map((v) => (
+                  <div key={v.into} className="rh-row">
+                    {t("evolvesTo")} {link(byId[v.into])}
+                    <span className="rh-meta">{[v.level && `${t("level")} ${v.level}`, v.item && t(`item.${v.item}`, v.item)].filter(Boolean).join(" · ")}</span>
+                  </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <Panel t={t} title="moves"><MoveTable t={t} rows={rows} /></Panel>
+      </TCtx.Provider>
+  );
+}
