@@ -5,7 +5,7 @@
 // Fuentes gratis (instalar una vez):
 //   npm install @fontsource/lilita-one
 import "@fontsource/lilita-one";
-import animonImg from "../assets/animon.png";
+import animonImg from "../assets/animon.webp";
 import eleonImg from "../assets/eleons.png";
 
 // Ancho en px de cada logo dentro del sidebar. Cambia estos números para agrandar o achicar.
@@ -53,7 +53,7 @@ function Word({ x: x0, y: y0, size: size0, width: width0, font, fill, layers, ro
     );
 }
 
-// ANIMON: imagen sin fondo (src/assets/animon.png)
+// ANIMON: imagen sin fondo (src/assets/animon.webp)
 function AnimonLogo({ name }) {
     return (
         <img
