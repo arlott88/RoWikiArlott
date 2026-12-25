@@ -127,7 +127,7 @@ const META = {
             },
             tierlist: {
                 title: "Tier List de Eleon — Ranking por stats, pasiva y tipos",
-                description: "Tier list de Eleon (Roblox) de SSS a F según estadísticas base, pasiva, tipos y repertorio de ataques.",
+                description: "Tier list de Eleon (Roblox) de SS a D según estadísticas base, pasiva, tipos y repertorio de ataques.",
                 h1: "Tier List de Eleon",
             },
             types: {
@@ -247,7 +247,7 @@ const META = {
             },
             tierlist: {
                 title: "Eleon Tier List — Ranked by stats, passive and types",
-                description: "Eleon (Roblox) tier list from SSS to F based on base stats, passive ability, types and movepool.",
+                description: "Eleon (Roblox) tier list from SS to D based on base stats, passive ability, types and movepool.",
                 h1: "Eleon Tier List",
             },
             types: {

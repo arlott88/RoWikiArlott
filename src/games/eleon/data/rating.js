@@ -1,5 +1,5 @@
 // rating.js — tier list de Eleon. Es una orientación de la wiki, no oficial.
-// Puntuación 0-100: 40% estadísticas · 25% pasiva · 25% movimientos · 10% tipos.
+// Puntuación 0-100: 60% estadísticas · 10% pasiva · 20% movimientos · 10% tipos.
 // Todas las escalas usan referencias fijas: añadir un Eleon no cambia la nota de los demás.
 import eleons from "./eleons.js";
 import CHART from "./typeChart.js";
@@ -7,18 +7,18 @@ import moves from "./moves.js";
 import META from "./moveMeta.js";
 import { build } from "./natures.js";
 
-export const TIERS = ["SSS", "SS", "S", "A", "B", "C", "D", "F"];
-export const TIER_COLOR = { SSS: "#ff4d6d", SS: "#ff7a33", S: "#ffb627", A: "#e6e04a", B: "#6edc7d", C: "#46c8ff", D: "#8c8cff", F: "#a8a29a" };
-export const WEIGHTS = { stats: 40, passive: 25, moves: 25, typing: 10 };
+export const TIERS = ["SS", "S", "A", "B", "C", "D"];
+export const TIER_COLOR = { SS: "#ff4d6d", S: "#ffb627", A: "#e6e04a", B: "#6edc7d", C: "#46c8ff", D: "#8c8cff" };
+export const WEIGHTS = { stats: 60, passive: 10, moves: 20, typing: 10 };
 
 // Puntuación mínima para entrar en cada tier
-export const TIER_CUTS = { SSS: 74.7, SS: 67.5, S: 63.6, A: 57.4, B: 52.4, C: 46.7, D: 38.9, F: 0 };
+export const TIER_CUTS = { SS: 72.56, S: 68.07, A: 56.83, B: 50.1, C: 43.24, D: 0 };
 
 // Ajuste manual opcional para casos extremos, de -5 a +5 puntos. Ejemplo: "Vinuki": -3
 const MOVE_BONUS = {};
 
 // Cuánto cuenta el ataque que el Eleon no usa (el menor entre físico y mágico). 0 = nada, 1 = completo
-const UNUSED_ATTACK = 0.2;
+const UNUSED_ATTACK = 0;
 
 // Nota 1-10 de cada pasiva en combate. Es una estimación: edítala si no estás de acuerdo (sin nota = 5).
 const PASSIVE_SCORE = {
@@ -55,7 +55,7 @@ function statsValue({ hp, attack, defense, spAttack, spDefense, speed }) {
     const bulk = Math.sqrt((hp * (defense + spDefense)) / 2);
     // Velocidad: curva en S alrededor de 75 (la mediana); cerca de ahí cada punto decide más quién pega primero
     const fast = 1 / (1 + Math.exp(-(speed - 75) / 18));
-    return 0.4 * scale(offense, 20, 150) + 0.35 * scale(bulk, 30, 130) + 0.25 * fast;
+    return 0.45 * scale(offense, 20, 150) + 0.2 * scale(bulk, 30, 130) + 0.35 * fast;
 }
 
 // ---------- Movimientos ----------
@@ -267,7 +267,7 @@ export const RANKED = eleons
             stats: Object.values(e.baseStats).reduce((a, b) => a + b, 0),
             advantage: strong.length,
             moves: pool,
-            tier: TIERS.find((t) => points >= TIER_CUTS[t]) ?? "F",
+            tier: TIERS.find((t) => points >= TIER_CUTS[t]) ?? "D",
         };
     })
     .sort((a, b) => b.points - a.points);

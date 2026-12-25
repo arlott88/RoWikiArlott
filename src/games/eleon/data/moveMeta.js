@@ -86,7 +86,7 @@ export default {
     "Endear": {"priority": 0, "cost": 1.0, "traits": [], "utility": ["lower"]},
     "Energy Flow": {"priority": 0, "cost": 1.0, "traits": [], "utility": ["heal"]},
     "Envenomate": {"priority": 0, "cost": 1.0, "traits": [], "utility": ["status"]},
-    "Explosive Fury": {"priority": 0, "cost": 0.85, "traits": ["Contact"], "utility": ["status"]},
+    "Explosive Fury": {"priority": 0, "cost": 0.7, "traits": ["Contact"], "utility": ["status"]},
     "Faerie Waltz": {"priority": 0, "cost": 1.0, "traits": [], "utility": []},
     "Fairy Ring": {"priority": 0, "cost": 1.0, "traits": [], "utility": ["lower"]},
     "Fairy Swarm": {"priority": 0, "cost": 0.6, "traits": [], "utility": ["status"]},

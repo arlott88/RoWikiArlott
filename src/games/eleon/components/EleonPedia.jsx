@@ -3,6 +3,7 @@ import { Link, useLang } from "../../../router.jsx";
 import { eleonDetailPath } from "../../../routes.js";
 import eleons from "../data/eleons.js";
 import { TCtx, Tag, TYPE_COLOR } from "./Reference.jsx";
+import EleonImage from "./EleonImage.jsx";
 
 export const STATS = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
 export const total = (e) => STATS.reduce((n, s) => n + e.baseStats[s], 0);
@@ -35,7 +36,7 @@ export default function EleonPedia({ t }) {
             </select>
             <select className="rh-input" value={rarity} onChange={(e) => setRarity(e.target.value)}>
               <option value="">{t("allRarities")}</option>
-              {RARITIES.map((r) => <option key={r} value={r}>{r}</option>)}
+              {RARITIES.map((r) => <option key={r} value={r}>{t(`rar_${r}`, r)}</option>)}
             </select>
             <select className="rh-input" value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="number">{t("sortNumber")}</option>
@@ -47,7 +48,8 @@ export default function EleonPedia({ t }) {
             {list.map((e) => (
                 <article key={e.id} className="el-card" style={{ "--a": TYPE_COLOR[e.types[0]], "--b": TYPE_COLOR[e.types[1] === "Soul" ? "Soul" : e.types[0]] }}>
                   <Link className="el-open" to={eleonDetailPath(lang, e)}>
-                    <span className="el-num">#{e.number} · {e.rarity}</span>
+                    <span className="el-num">#{e.number} · {t(`rar_${e.rarity}`, e.rarity)}</span>
+                    <EleonImage name={e.name} size={96} />
                     <strong className="el-name">{e.name}</strong>
                     <span className="el-types">{e.types.map((y) => <Tag key={y} id={y} />)}</span>
                     <span className="el-num">{t(sort === "number" ? "total" : sort)}: {sort === "number" ? total(e) : value(e)}</span>

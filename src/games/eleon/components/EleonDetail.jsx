@@ -3,10 +3,12 @@ import { Link, useLang } from "../../../router.jsx";
 import { eleonPath, eleonDetailPath } from "../../../routes.js";
 import eleons from "../data/eleons.js";
 import moves from "../data/moves.js";
+import LOCATIONS from "../data/locations.js";
 import { STATS, total } from "./EleonPedia.jsx";
 import { TIER_OF, TIER_COLOR, SET_OF, setAtLevel } from "../data/rating.js";
 import { build } from "../data/natures.js";
 import { TCtx, Panel, MoveTable, Tag } from "./Reference.jsx";
+import EleonImage from "./EleonImage.jsx";
 
 const byId = Object.fromEntries(eleons.map((e) => [e.id, e]));
 const moveById = Object.fromEntries(moves.map((m) => [m.id, m]));
@@ -25,6 +27,14 @@ export function Detail({ t, id }) {
     const setRows = setIds.map((m) => rows.find((r) => r.id === m));
     const from = eleons.filter((x) => x.evolvesTo.some((v) => v.into === e.id));
     const link = (x) => <Link className="rh-chip" to={eleonDetailPath(lang, x)}>{x.name}</Link>;
+    const places = LOCATIONS[e.id] ?? [];
+    const place = (p) => [
+        t(`loc_${p.kind}`),
+        p.route,
+        p.min && `${t("level")} ${p.max && p.max !== p.min ? `${p.min}-${p.max}` : p.min}`,
+        p.time && t(`time_${p.time}`),
+        p.weather && t(`weather_${p.weather}`, p.weather),
+    ].filter(Boolean).join(" · ");
     const passive = (label, name) => name && (
         <p><b>{t(label)}:</b> {t(`ability.${name}`, name)}<span className="el-desc">{t(`abilityDesc.${name}`, "")}</span></p>
     );
@@ -53,6 +63,7 @@ export function Detail({ t, id }) {
                         })}
                     </div>
                     <div className="rh-col">
+                        <EleonImage name={e.name} size={220} />
                         <p className="el-desc">{t(`desc.${e.id}`, e.description)}</p>
                         {passive("ability", e.ability)}
                         {passive("hidden", e.hidden)}
@@ -72,6 +83,11 @@ export function Detail({ t, id }) {
                     </div>
                 </div>
             </section>
+            <Panel t={t} title="location">
+                {places.map((p, i) => <p key={i}>{place(p)}</p>)}
+                {!places.length && from.map((x) => <div key={x.id} className="rh-row">{t("locEvolve")} {link(x)}</div>)}
+                {!places.length && !from.length && <p className="el-desc">{t(e.formOf ? "locForm" : "locNone")}</p>}
+            </Panel>
             <Panel t={t} title="bestSet">
                 <label className="rh-row">
                     {t("yourLevel")} <b>{level}</b>

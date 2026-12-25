@@ -3,6 +3,7 @@ import { Link, useLang } from "../../../router.jsx";
 import { eleonDetailPath } from "../../../routes.js";
 import { RANKED, TIERS, TIER_COLOR } from "../data/rating.js";
 import { TYPE_COLOR } from "./Reference.jsx";
+import EleonImage from "./EleonImage.jsx";
 
 export default function TierList({ t }) {
     const lang = useLang();
@@ -45,9 +46,9 @@ export default function TierList({ t }) {
                     <div>
                         {list.filter((r) => r.tier === tier).map((r) => (
                             <Link key={r.e.id} className="rh-chip el-tl-chip" title={tip(r)} to={eleonDetailPath(lang, r.e)}>
-                                {r.e.types.map((y) => <i key={y} style={{ background: TYPE_COLOR[y] }} title={t(`tag_${y}`, y)} />)}
+                                <EleonImage name={r.e.name} size={40} />
                                 <span>{r.e.name}</span>
-                                <small>▲{r.advantage} ▼{r.weak.length}</small>
+                                <em>{r.e.types.map((y) => <i key={y} style={{ background: TYPE_COLOR[y] }} title={t(`tag_${y}`, y)} />)}</em>
                             </Link>
                         ))}
                     </div>
