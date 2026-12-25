@@ -70,6 +70,12 @@ const SET_WEIGHT = 0.7;
 // Solo aguantan un turno: alargan el combate, así que no entran en el set
 const STALL = new Set(["Guard Up", "Stone Wall", "Wind Barrier", "Hard Shell"]);
 
+// Cuestan la mitad de los PS o debilitan al usuario: su daño no lo compensa, no se recomiendan
+const SACRIFICE = new Set(["Destruction Beam", "Life Force", "Detonate"]);
+
+// Bajan las stats del propio usuario y moveMeta no los penaliza (solo afecta al set recomendado)
+const SELF_DROP = { "Mega Ray": 0.7, "Onslaught": 0.8 };
+
 // Movimientos de estado que suben stats propios. La mejora sirve también contra el siguiente rival
 const SELF_BOOST = {
     "Determination": { atk: "physical", def: true }, "Toughen Up": { atk: "physical", def: true },
@@ -148,40 +154,75 @@ function movepool(e, weak, level = Infinity) {
     // Set que puntúa en la tier list
     const rated = pick(known, setScore);
 
-    // Set que se recomienda: siempre un movimiento de estado, el que más acerque la victoria
-    const isStatus = (m) => m.category === "Status" && !STALL.has(m.id);
-    const rank = (m) => statusRank(m, focus);
-    const status = known.filter(isStatus);
-    const top = Math.max(...status.map(rank));
-    // Los que no ayudan a ganar salen, salvo que no haya ninguno mejor
-    const allowed = (m) => !STALL.has(m.id) && (m.category !== "Status" || rank(m) >= 2.5 || rank(m) === top);
-    const set = rated.filter((m) => m.category !== "Status");
-    // El de estado entra en el espacio donde menos empeora el set
-    const trials = status.filter((m) => rank(m) === top)
-        .flatMap((m) => set.length < 4 ? [[...set, m]] : set.map((_, i) => set.with(i, m)));
-    if (trials.length) set.splice(0, set.length, ...trials.reduce((best, t) => (setScore(t) > setScore(best) ? t : best)));
-    while (set.length < 4) {
-        // Un solo movimiento de los que retrasan como máximo
-        const options = known.filter((m) => !set.includes(m) && allowed(m) && (m.category !== "Status" || rank(m) >= 2.5));
-        if (!options.length) break;
-        set.push(options.reduce((best, m) => (setScore([...set, m]) > setScore([...set, best]) ? m : best)));
+    // Para recomendar cuenta la fuerza de TODOS los ataques, no solo de los dos mejores
+    const recValue = (m) => value(m) * (SELF_DROP[m.id] ?? 1);
+    // Un ataque súper efectivo solo aporta cobertura si pega MÁS que el mejor ataque sin ventaja
+    const damageOn = (x, type) => recValue(x) * (CHART[x.type]?.[type] ?? 1);
+    const usable = known.filter((x) => x.power > 0 && !SACRIFICE.has(x.id));
+    const floor = Object.fromEntries(NAMES.map((t) =>
+        [t, Math.max(0, ...usable.filter((x) => (CHART[x.type]?.[t] ?? 1) <= 1).map((x) => damageOn(x, t)))]));
+    const recScore = (list) => {
+        const m = measure(list);
+        const gains = (t) => list.some((x) => x.power > 0 && CHART[x.type]?.[t] > 1 && damageOn(x, t) > floor[t]);
+        const counter = weak.length ? weak.filter((w) => gains(w.type)).length / weak.length : 1;
+        const coverage = NAMES.filter(gains).length / NAMES.length;
+        const damage = list.filter((x) => x.power > 0).map(recValue).reduce((n, v) => n + scale(v, 30, 180), 0) / 3;
+        return 0.6 * damage + 0.15 * counter + 0.1 * coverage + 0.15 * Math.min(1, m.utility / 3);
+    };
+
+    const buildSet = (scoreFn, base, pool) => {
+        // Set que se recomienda: siempre un movimiento de estado, el que más acerque la victoria
+        const isStatus = (m) => m.category === "Status" && !STALL.has(m.id);
+        const rank = (m) => statusRank(m, focus);
+        const status = pool.filter(isStatus);
+        const top = Math.max(...status.map(rank));
+        // Los que no ayudan a ganar salen, salvo que no haya ninguno mejor
+        const allowed = (m) => !STALL.has(m.id) && (m.category !== "Status" || rank(m) >= 2.5 || rank(m) === top);
+        const set = base.filter((m) => m.category !== "Status");
+        // El de estado entra en el espacio donde menos empeora el set
+        const trials = status.filter((m) => rank(m) === top)
+            .flatMap((m) => set.length < 4 ? [[...set, m]] : set.map((_, i) => set.with(i, m)));
+        if (trials.length) set.splice(0, set.length, ...trials.reduce((best, t) => (scoreFn(t) > scoreFn(best) ? t : best)));
+        while (set.length < 4) {
+            // Un solo movimiento de los que retrasan como máximo
+            const options = pool.filter((m) => !set.includes(m) && allowed(m) && (m.category !== "Status" || rank(m) >= 2.5));
+            if (!options.length) break;
+            set.push(options.reduce((best, m) => (scoreFn([...set, m]) > scoreFn([...set, best]) ? m : best)));
+        }
+        // Si aprende muy pocos movimientos, se completa con lo que haya
+        set.push(...pool.filter((m) => !set.includes(m) && !STALL.has(m.id)).slice(0, 4 - set.length));
+
+        // En los resistentes, Drain Seed es el movimiento de estado preferido: cura y desgasta a la vez
+        const seed = known.find((m) => m.id === "Drain Seed");
+        const { hp, defense, spDefense } = e.baseStats;
+        const tanky = scale(Math.sqrt((hp * (defense + spDefense)) / 2), 30, 130) > scale(Math.max(attack, spAttack), 20, 150);
+        const slot = set.findIndex((m) => m.category === "Status");
+        if (seed && tanky && slot >= 0 && !set.includes(seed)) set[slot] = seed;
+        return set;
+    };
+
+    // ratedSet mantiene las notas de la tier list; set es el que se muestra
+    const ratedSet = buildSet(setScore, rated, known);
+    const safe = known.filter((m) => !SACRIFICE.has(m.id));
+    // 3 ataques: el más fuerte y luego los que más DAÑO suman contra las debilidades propias.
+    // Un x2 no basta: solo cuenta lo que supere al daño que ya hace el set contra ese tipo
+    const attacks = safe.filter((m) => m.power > 0).sort((a, b) => recValue(b) - recValue(a));
+    const picks = attacks.slice(0, 1);
+    const gain = (m) => weak.reduce((n, w) =>
+        n + Math.max(0, damageOn(m, w.type) - Math.max(...picks.map((x) => damageOn(x, w.type)))), 0);
+    while (picks.length < Math.min(3, attacks.length)) {
+        // En empate (o sin mejora) gana el más fuerte, porque la lista ya está ordenada
+        const rest = attacks.filter((m) => !picks.includes(m));
+        picks.push(rest.reduce((best, m) => (gain(m) > gain(best) ? m : best)));
     }
-    // Si aprende muy pocos movimientos, se completa con lo que haya
-    set.push(...known.filter((m) => !set.includes(m) && !STALL.has(m.id)).slice(0, 4 - set.length));
+    const set = buildSet(recScore, picks, safe);
 
     const all = measure(known);
     const breadth = (all.counter + all.coverage + Math.min(1, all.utility / 6)) / 3;
-    // En los resistentes, Drain Seed es el movimiento de estado preferido: cura y desgasta a la vez
-    const seed = known.find((m) => m.id === "Drain Seed");
-    const { hp, defense, spDefense } = e.baseStats;
-    const tanky = scale(Math.sqrt((hp * (defense + spDefense)) / 2), 30, 130) > scale(Math.max(attack, spAttack), 20, 150);
-    const slot = set.findIndex((m) => m.category === "Status");
-    if (seed && tanky && slot >= 0 && !set.includes(seed)) set[slot] = seed;
-
     return {
         set,
         answered: measure(set).answered,
-        score: SET_WEIGHT * setScore(set) + (1 - SET_WEIGHT) * breadth,
+        score: SET_WEIGHT * setScore(ratedSet) + (1 - SET_WEIGHT) * breadth,
     };
 }
 
