@@ -130,6 +130,11 @@ const META = {
                 description: "Tier list de Eleon (Roblox) de SS a D según estadísticas base, pasiva, tipos y repertorio de ataques.",
                 h1: "Tier List de Eleon",
             },
+            team: {
+                title: "Armar equipo de Eleon — Cobertura de tipos",
+                description: "Arma un equipo de 6 Eleon (Roblox), elige sus movimientos y revisa qué tipos cubre, sus puntos débiles y a quién cambiar.",
+                h1: "Armar equipo de Eleon",
+            },
             types: {
                 title: "Tabla de tipos de Eleon — Ventajas y desventajas",
                 description: "Consulta las ventajas y desventajas de cada tipo de Eleon (Roblox).",
@@ -249,6 +254,11 @@ const META = {
                 title: "Eleon Tier List — Ranked by stats, passive and types",
                 description: "Eleon (Roblox) tier list from SS to D based on base stats, passive ability, types and movepool.",
                 h1: "Eleon Tier List",
+            },
+            team: {
+                title: "Eleon Team Builder — Type coverage",
+                description: "Build a team of 6 Eleon (Roblox), choose their moves and check type coverage, weak spots and who to swap.",
+                h1: "Eleon Team Builder",
             },
             types: {
                 title: "Eleon Type Chart — Strengths and weaknesses",

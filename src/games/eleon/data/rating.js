@@ -204,17 +204,29 @@ function movepool(e, weak, level = Infinity) {
     // ratedSet mantiene las notas de la tier list; set es el que se muestra
     const ratedSet = buildSet(setScore, rated, known);
     const safe = known.filter((m) => !SACRIFICE.has(m.id));
-    // 3 ataques: el más fuerte y luego los que más DAÑO suman contra las debilidades propias.
-    // Un x2 no basta: solo cuenta lo que supere al daño que ya hace el set contra ese tipo
+    // 3 ataques: el más fuerte + los 2 que dan ventaja contra MÁS tipos sin perder poder.
+    // Un tipo cuenta como ventaja solo si el golpe súper efectivo es el que más daño le hace.
+    // Las debilidades propias pesan 1.5; el daño medio del set evita elegir ataques flojos
     const attacks = safe.filter((m) => m.power > 0).sort((a, b) => recValue(b) - recValue(a));
-    const picks = attacks.slice(0, 1);
-    const gain = (m) => weak.reduce((n, w) =>
-        n + Math.max(0, damageOn(m, w.type) - Math.max(...picks.map((x) => damageOn(x, w.type)))), 0);
-    while (picks.length < Math.min(3, attacks.length)) {
-        // En empate (o sin mejora) gana el más fuerte, porque la lista ya está ordenada
-        const rest = attacks.filter((m) => !picks.includes(m));
-        picks.push(rest.reduce((best, m) => (gain(m) > gain(best) ? m : best)));
-    }
+    const top = attacks.length ? recValue(attacks[0]) : 0;
+    const isWeak = new Set(weak.map((w) => w.type));
+    const spread = (list) => {
+        let advantage = 0, damage = 0;
+        for (const t of NAMES) {
+            const best = Math.max(...list.map((x) => damageOn(x, t)));
+            if (list.some((x) => CHART[x.type]?.[t] > 1 && damageOn(x, t) === best)) advantage += isWeak.has(t) ? 1.5 : 1;
+            damage += best;
+        }
+        return advantage / NAMES.length + (0.5 * damage) / (NAMES.length * top || 1);
+    };
+    // Los ataques muy flojos (menos del 45% del más fuerte) solo entran si no hay suficientes
+    const strongEnough = attacks.slice(1).filter((m) => recValue(m) >= 0.45 * top);
+    const others = strongEnough.length >= 2 ? strongEnough : attacks.slice(1);
+    let picks = attacks.slice(0, 3);
+    others.forEach((a, i) => others.slice(i + 1).forEach((b) => {
+        const trio = [attacks[0], a, b];
+        if (spread(trio) > spread(picks)) picks = trio;
+    }));
     const set = buildSet(recScore, picks, safe);
 
     const all = measure(known);

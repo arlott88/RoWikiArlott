@@ -15,7 +15,7 @@ export const DEFAULT_LANG = "es";
 
 export const RIDE_TABS = ["wiki", "mutations", "eggs", "compare", "rebirths"];
 export const ANIMON_VIEWS = ["dex", "abilities", "types", "raids", "breed", "nature", "versus", "EVs", "tierlist"];
-export const ELEON_VIEWS = ["pedia", "tierlist", "types"];
+export const ELEON_VIEWS = ["pedia", "tierlist", "team", "types"];
 export const LEGAL_PAGES = ["privacidad", "terminos", "contacto"];
 
 const SEG = {
@@ -37,6 +37,7 @@ const SEG = {
         EVs: "evs",
         tierlist: "tier-list",
         eleon: "eleon",
+        team: "equipo",
         pedia: "pedia",
         privacidad: "privacidad",
         terminos: "terminos",
@@ -60,6 +61,7 @@ const SEG = {
         EVs: "evs",
         tierlist: "tier-list",
         eleon: "eleon",
+        team: "team",
         pedia: "pedia",
         privacidad: "privacy",
         terminos: "terms",
