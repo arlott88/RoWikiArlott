@@ -24,4 +24,4 @@ dist-ssr
 *.sw?
 .aider*
 *.ps1
-con.ps1
+console.ps1
