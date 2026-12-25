@@ -115,7 +115,7 @@
   color: #0b0a0c;
   font-weight: 800;
 }
-.el-rank > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; min-width: 0; }
+.el-rank > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; min-width: 0; }
 .el-tl-chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; padding: 4px; background: var(--panel); color: var(--blanco); text-decoration: none; }
 .el-tl-chip:hover { border-color: var(--c); }
 .el-tl-chip span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.68rem; }

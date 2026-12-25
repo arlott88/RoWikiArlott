@@ -46,7 +46,7 @@ export default function TierList({ t }) {
                     <div>
                         {list.filter((r) => r.tier === tier).map((r) => (
                             <Link key={r.e.id} className="rh-chip el-tl-chip" title={tip(r)} to={eleonDetailPath(lang, r.e)}>
-                                <EleonImage name={r.e.name} size={40} />
+                                <EleonImage name={r.e.name} size={72} />
                                 <span>{r.e.name}</span>
                                 <em>{r.e.types.map((y) => <i key={y} style={{ background: TYPE_COLOR[y] }} title={t(`tag_${y}`, y)} />)}</em>
                             </Link>
