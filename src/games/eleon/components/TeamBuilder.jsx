@@ -18,16 +18,16 @@ const TEXT = {
     es: {
         title: "Armar equipo", note: "Elige hasta 6 Eleon. Cada uno empieza con los movimientos recomendados y puedes cambiarlos. La cobertura cuenta los ataques súper efectivos; la defensa usa solo los tipos, sin pasivas.",
         pick: "Elegir Eleon…", move: "Movimiento", rec: "Usar recomendados", remove: "Quitar", clear: "Vaciar equipo",
-        covers: "Cubre", none: "Ninguno", summary: "Resumen del equipo", covered: "Tipos cubiertos",
-        missing: "Sin ventaja contra", weak: "Cuidado contra (más débiles que resistentes)", safe: "Sin puntos débiles claros",
+        covers: "Súper efectivo contra", moves: "Movimientos", isRec: "Recomendados", weakCount: (w, r) => `${w} débil${w === 1 ? "" : "es"}, ${r} resiste${r === 1 ? "" : "n"}`, none: "Ninguno", summary: "Resumen del equipo", covered: "Tipos cubiertos",
+        missing: "Sin ventaja contra", weak: "Cuidado contra", safe: "Sin puntos débiles claros",
         advice: "Recomendaciones", replace: (n, types) => `Cambia a ${n}: repite tipo ${types}. Opciones:`,
         add: "Para los huecos libres:", ok: "No hay tipos repetidos.", gain: "cubre además", noResults: "Sin resultados",
     },
     en: {
         title: "Team builder", note: "Pick up to 6 Eleon. Each one starts with the recommended moves and you can change them. Coverage counts super effective attacks; defense uses types only, no passives.",
         pick: "Choose an Eleon…", move: "Move", rec: "Use recommended", remove: "Remove", clear: "Clear team",
-        covers: "Covers", none: "None", summary: "Team summary", covered: "Types covered",
-        missing: "No advantage against", weak: "Watch out for (more weak than resistant)", safe: "No clear weak spots",
+        covers: "Super effective against", moves: "Moves", isRec: "Recommended", weakCount: (w, r) => `${w} weak, ${r} resist`, none: "None", summary: "Team summary", covered: "Types covered",
+        missing: "No advantage against", weak: "Watch out for", safe: "No clear weak spots",
         advice: "Suggestions", replace: (n, types) => `Replace ${n}: repeats ${types} type. Options:`,
         add: "For the empty slots:", ok: "No repeated types.", gain: "also covers", noResults: "No results",
     },
@@ -130,6 +130,7 @@ export default function TeamBuilder({ t }) {
     const lang = useLang();
     const s = TEXT[lang] ?? TEXT.es;
     const [team, setTeam] = useState(EMPTY);
+    const [active, setActive] = useState(0);
 
     useEffect(() => setTeam(load()), []);
 
@@ -162,6 +163,9 @@ export default function TeamBuilder({ t }) {
         return [];
     });
 
+    const slot = team[active];
+    const r = slot && BY_ID.get(slot.id);
+
     const typeName = (y) => t(`tag_${y}`, y);
     const tags = (list) => (
         <span className="el-team-tags">
@@ -183,73 +187,95 @@ export default function TeamBuilder({ t }) {
     );
 
     return (
-        <section className="rh-panel">
+        <section className="rh-panel el-builder">
             <div className="rh-head">
                 <h2>{s.title}</h2>
                 {members.length > 0 && <button type="button" className="rh-chip" onClick={() => save(EMPTY)}>{s.clear}</button>}
             </div>
-            <p className="el-desc">{s.note}</p>
-
-            <div className="el-team">
-                {team.map((slot, i) => {
-                    const r = slot && BY_ID.get(slot.id);
+            {/* El equipo de un vistazo: se toca uno para verlo abajo */}
+            <div className="el-slots">
+                {team.map((x, i) => {
+                    const m = x && BY_ID.get(x.id);
                     return (
-                        <div key={i} className="el-team-card">
-                            <EleonPicker
-                                value={slot?.id} used={used} empty={s.noResults}
-                                label={`Eleon ${i + 1}`} placeholder={`${i + 1}. ${s.pick}`}
-                                onChoose={(id) => choose(i, id)}
-                            />
-                            {r && (
-                                <>
-                                    <EleonImage name={r.e.name} size={72} />
-                                    <div>{tags(r.e.types)} <b style={{ color: TIER_COLOR[r.tier] }}>{r.tier}</b></div>
-                                    {slot.moves.map((id, j) => (
-                                        <select key={j} className={`rh-input${id ? " el-move" : ""}`} style={{ "--c": TYPE_COLOR[MOVE.get(id)?.type] }} aria-label={`${s.move} ${j + 1}`} value={id}
-                                                onChange={(e) => setSlot(i, { ...slot, moves: slot.moves.map((x, k) => (k === j ? e.target.value : x)) })}>
-                                            <option value="">{s.move} {j + 1}</option>
-                                            {learnable(r).map((m) => (
-                                                <option key={m} value={m} disabled={slot.moves.includes(m) && m !== id}>
-                                                    {t(`move.${m}`, MOVE.get(m).name)} · {typeName(MOVE.get(m).type)}{MOVE.get(m).power ? ` · ${MOVE.get(m).power}` : ""}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    ))}
-                                    <div className="el-team-actions">
-                                        <button type="button" className="rh-chip" onClick={() => setSlot(i, { ...slot, moves: recommended(r) })}>{s.rec}</button>
-                                        <button type="button" className="rh-chip" onClick={() => setSlot(i, null)}>{s.remove}</button>
-                                    </div>
-                                    <div>{s.covers} ({coverage(slot.moves).length}): {tags(coverage(slot.moves))}</div>
-                                </>
-                            )}
-                        </div>
+                        <button key={i} type="button" className={`el-slot${i === active ? " on" : ""}`} aria-pressed={i === active} aria-label={m ? m.e.name : `${i + 1}. ${s.pick}`} onClick={() => setActive(i)}>
+                            {m ? <EleonImage name={m.e.name} size={52} /> : <i aria-hidden="true">+</i>}
+                            <span>{m ? m.e.name : i + 1}</span>
+                            <em aria-hidden="true">{m?.e.types.map((y) => <u key={y} style={{ background: TYPE_COLOR[y] }} />)}</em>
+                        </button>
                     );
                 })}
+            </div>
+
+            <div className="el-editor">
+                <div className="el-editor-head">
+                    <EleonPicker
+                        key={active} value={slot?.id} used={used} empty={s.noResults}
+                        label={`Eleon ${active + 1}`} placeholder={s.pick}
+                        onChoose={(id) => choose(active, id)}
+                    />
+                    {r && (
+                        <>
+                            {tags(r.e.types)}
+                            <button type="button" className="rh-chip el-remove" onClick={() => setSlot(active, null)}>{s.remove}</button>
+                        </>
+                    )}
+                </div>
+                {r && (
+                    <div className="el-editor-body">
+                        <div>
+                            <div className="el-editor-title">
+                                <h3>{s.moves}</h3>
+                                {slot.moves.join() !== recommended(r).join() && (
+                                    <button type="button" className="rh-chip" onClick={() => setSlot(active, { ...slot, moves: recommended(r) })}>{s.rec}</button>
+                                )}
+                            </div>
+                            <div className="el-team-moves">
+                                {slot.moves.map((id, j) => (
+                                    <select key={j} className={`rh-input${id ? " el-move" : ""}`} style={{ "--c": TYPE_COLOR[MOVE.get(id)?.type] }} aria-label={`${s.move} ${j + 1}`} value={id}
+                                            onChange={(e) => setSlot(active, { ...slot, moves: slot.moves.map((x, k) => (k === j ? e.target.value : x)) })}>
+                                        <option value="">{s.move} {j + 1}</option>
+                                        {learnable(r).map((m) => (
+                                            <option key={m} value={m} disabled={slot.moves.includes(m) && m !== id}>
+                                                {t(`move.${m}`, MOVE.get(m).name)} · {typeName(MOVE.get(m).type)}{MOVE.get(m).power ? ` · ${MOVE.get(m).power}` : ""}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {members.length > 0 && (
                 <>
                     <h3>{s.summary}</h3>
-                    <p>{s.covered} ({covered.length}/{TYPES.length}): {tags(covered)}</p>
-                    <p>{s.missing} ({missing.length}): {tags(missing)}</p>
-                    <p>{s.weak}: {danger.length
-                        ? danger.map((d) => `${typeName(d.type)} (${d.weak}/${d.resist})`).join(", ")
-                        : s.safe}</p>
-
-                    <h3>{s.advice}</h3>
-                    {!repeated.length && <p>{s.ok}</p>}
-                    {repeated.map(({ m, same }) => (
-                        <div key={m.id}>
-                            <p>{s.replace(m.r.e.name, same.map(typeName).join(" / "))}</p>
-                            {options(suggest(members.filter((x) => x.id !== m.id), used))}
-                        </div>
-                    ))}
-                    {members.length < 6 && (
+                    <dl className="el-team-summary">
+                        <div><dt>{s.missing} ({missing.length})</dt><dd>{tags(missing)}</dd></div>
                         <div>
-                            <p>{s.add}</p>
-                            {options(suggest(members, used))}
+                            <dt>{s.weak}</dt>
+                            <dd>{danger.length
+                                ? danger.map((d) => <span key={d.type} className="el-team-danger">{tags([d.type])} {s.weakCount(d.weak, d.resist)}</span>)
+                                : s.safe}</dd>
                         </div>
-                    )}
+                    </dl>
+
+                    <details className="rh-more el-advice">
+                        <summary>{s.advice}</summary>
+                        {!repeated.length && <p>{s.ok}</p>}
+                        {repeated.map(({ m, same }) => (
+                            <div key={m.id}>
+                                <p>{s.replace(m.r.e.name, same.map(typeName).join(" / "))}</p>
+                                {options(suggest(members.filter((x) => x.id !== m.id), used))}
+                            </div>
+                        ))}
+                        {members.length < 6 && (
+                            <div>
+                                <p>{s.add}</p>
+                                {options(suggest(members, used))}
+                            </div>
+                        )}
+                    </details>
                 </>
             )}
         </section>

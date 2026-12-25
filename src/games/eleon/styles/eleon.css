@@ -149,28 +149,62 @@
 .el-info dt { color: var(--tenue); font-size: 0.85rem; }
 .el-info dd { margin: 0; color: var(--blanco); font-size: 1.05rem; font-weight: 800; }
 
-/* Sección de tipos: una tarjeta por tipo */
-.el-types-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 18px; }
-.el-type-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
-.el-type-card h3 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-.el-type-card h3 .el-tag { font-size: 1rem; }
-.el-match { padding-left: 10px; border-left: 3px solid; }
+/* Sección de tipos: elegir uno y ver su detalle */
+.el-type-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.el-type-pick button { display: flex; align-items: center; min-height: 44px; padding: 4px 8px; font: inherit; background: var(--panel); border: 2px solid transparent; border-radius: 8px; cursor: pointer; }
+.el-type-pick button:hover { background: var(--panel2); }
+.el-type-pick button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--panel)); }
+.el-type-pick .el-tag { margin: 0; }
+.el-type-detail { margin-top: 16px; padding: 18px; background: var(--panel); border-top: 3px solid var(--c); border-radius: 10px; }
+.el-type-detail > .el-tag { margin: 0; font-size: 1.1rem; }
+.el-type-detail > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px 32px; margin-top: 18px; }
+.el-match { padding-left: 12px; border-left: 3px solid; }
 .el-match-up { border-color: #4eb857; }
 .el-match-down { border-color: #d94b43; }
-.el-match h4 { margin: 0 0 8px; font-size: 0.85rem; }
-.el-match-up h4 { color: #4eb857; }
-.el-match-down h4 { color: #d94b43; }
+.el-match h3 { display: flex; gap: 8px; margin: 0 0 10px; font-size: 0.9rem; }
+.el-match h3 span { color: var(--tenue); font-weight: 500; }
+.el-match-up h3 { color: #4eb857; }
+.el-match-down h3 { color: #d94b43; }
 .el-match > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .el-match .el-tag { margin: 0; }
 
-/* Armar equipo */
-.el-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-.el-team-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; background: var(--panel); text-align: center; }
-.el-team-card select, .el-picker input { width: 100%; min-width: 0; }
-.el-team-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.el-team-tags { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; vertical-align: middle; }
-.el-team-options { list-style: none; padding: 0; display: grid; gap: 6px; }
-.el-team-options li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Armar equipo: fila del equipo + detalle de un Eleon */
+.el-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.el-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 98px; padding: 8px 4px; font: inherit; color: var(--blanco); background: var(--panel); border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+.el-slot:hover { background: var(--panel2); }
+.el-slot.on { border-color: var(--oro); }
+.el-slot i { display: grid; place-items: center; width: 52px; height: 52px; border: 1px dashed var(--border-strong); border-radius: 50%; font-style: normal; font-size: 1.4rem; color: var(--tenue); }
+.el-slot span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
+.el-slot em { display: flex; gap: 3px; min-height: 4px; }
+.el-slot u { width: 14px; height: 4px; border-radius: 2px; }
+.el-editor { margin-top: 8px; padding: 14px; background: var(--panel); border-radius: 10px; }
+.el-editor-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.el-editor-head .el-picker { flex: 0 1 280px; min-width: 200px; }
+.el-picker input { width: 100%; min-width: 0; }
+.el-remove { margin-left: auto; }
+.el-editor-body { margin-top: 16px; }
+.el-editor-title { display: flex; align-items: center; justify-content: space-between; min-height: 28px; margin-bottom: 8px; }
+.el-builder .el-editor-title h3 { margin: 0; font-size: 0.88rem; }
+.el-team-moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 8px; }
+.el-team-moves select { width: 100%; min-width: 0; }
+.el-team-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; vertical-align: middle; }
+.el-builder .el-tag { margin: 0; font-size: 0.68rem; }
+.el-builder h3 { margin: 28px 0 10px; font-size: 1rem; }
+.el-builder p { margin: 6px 0 10px; font-size: 0.86rem; }
+.el-team-summary { margin: 0; }
+.el-team-summary > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 6px 16px; align-items: start; padding: 12px 0; border-top: 1px solid var(--border); }
+.el-team-summary dt { color: var(--blanco); font-size: 0.86rem; font-weight: 600; }
+.el-team-summary dd { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; color: var(--tenue); font-size: 0.82rem; }
+.el-team-danger { display: inline-flex; align-items: center; gap: 6px; }
+.el-team-options { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; }
+.el-team-options li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; background: var(--panel); border-radius: 8px; }
+.el-advice summary::before { content: "▸ "; }
+.el-advice[open] summary::before { content: "▾ "; }
+@media (max-width: 640px) {
+  .el-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .el-team-summary > div { grid-template-columns: minmax(0, 1fr); }
+  .el-editor-head .el-picker { flex-basis: 100%; }
+}
 
 /* Elegir Eleon con búsqueda */
 .el-picker { position: relative; }
@@ -181,5 +215,5 @@
 .el-picker li[aria-disabled="true"] { opacity: .4; cursor: default; }
 
 /* Movimientos con el color de su tipo */
-.el-team-card select.el-move { border-color: var(--c); background-color: color-mix(in srgb, var(--c) 45%, var(--panel)); color: #fff; font-weight: 600; }
-.el-team-card select.el-move option { background: var(--panel); }
+.el-team-moves select.el-move { border-color: var(--c); background-color: color-mix(in srgb, var(--c) 45%, var(--panel)); color: #fff; font-weight: 600; }
+.el-team-moves select.el-move option { background: var(--panel); }
