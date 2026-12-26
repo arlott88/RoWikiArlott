@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Publicidad</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: #f3eee2;
+    }
+    body {
+      overflow: hidden;
+      font: 500 13px/1.35 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    #container-8509b87880c2e47dda5f30ed3c58ade8 { width: 100%; }
+
+    /* En móvil el widget apila 4 tarjetas enormes; forzamos 2x2 (y 4 columnas
+       en pantallas medianas) para que el anuncio sea compacto y no aplaste la página. */
+    @media screen and (max-width: 680px) {
+      #container-8509b87880c2e47dda5f30ed3c58ade8 .container-8509b87880c2e47dda5f30ed3c58ade8__bn-container {
+        flex: 1 1 25% !important;
+      }
+    }
+    @media screen and (max-width: 479px) {
+      #container-8509b87880c2e47dda5f30ed3c58ade8 .container-8509b87880c2e47dda5f30ed3c58ade8__bn-container {
+        flex: 1 1 50% !important;
+      }
+    }
+  </style>
+  <script>
+    // El anuncio vive dentro de este iframe aislado (sandbox). Aquí medimos su
+    // alto real y avisamos al padre para reservar el espacio sin saltos (CLS).
+    (function () {
+      var CONTAINER_ID = "container-8509b87880c2e47dda5f30ed3c58ade8";
+      var ORIGIN = window.location.origin && window.location.origin !== "null" ? window.location.origin : "*";
+      var finished = false;
+      var hadContent = false;
+      var raf = 0;
+
+      function post(message) {
+        try {
+          window.parent.postMessage(message, ORIGIN);
+        } catch (e) {
+          // sin padre accesible (por ejemplo, abierto directamente)
+        }
+      }
+
+      function container() {
+        return document.getElementById(CONTAINER_ID);
+      }
+
+      function contentHeight() {
+        var node = container();
+        if (!node) return 0;
+        var rect = node.getBoundingClientRect();
+        return Math.ceil(Math.max(rect.height, node.scrollHeight));
+      }
+
+      function report() {
+        var height = contentHeight();
+        if (height > 0) {
+          hadContent = true;
+          post({ source: "rowikiarlott-ad-frame", type: "resize", height: height });
+        } else if (hadContent && !finished) {
+          finished = true;
+          post({ source: "rowikiarlott-ad-frame", type: "empty" });
+        }
+      }
+
+      function schedule() {
+        if (raf) return;
+        raf = window.requestAnimationFrame(function () {
+          raf = 0;
+          report();
+        });
+      }
+
+      window.__rwAdFrameFailed = function () {
+        if (finished) return;
+        finished = true;
+        post({ source: "rowikiarlott-ad-frame", type: "empty" });
+      };
+
+      function start() {
+        if (!container()) return;
+
+        if ("ResizeObserver" in window) {
+          var observer = new ResizeObserver(schedule);
+          observer.observe(container());
+          observer.observe(document.body);
+        }
+        window.addEventListener("resize", schedule);
+        window.addEventListener("load", schedule);
+        schedule();
+
+        // Si el script del anuncio no llega a pintar nada, el padre colapsa el hueco.
+        var tries = 0;
+        (function poll() {
+          if (finished) return;
+          if (contentHeight() >= 40) {
+            report();
+            return;
+          }
+          if (tries++ >= 12) {
+            window.__rwAdFrameFailed();
+            return;
+          }
+          window.setTimeout(poll, 350);
+        })();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+      } else {
+        start();
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="container-8509b87880c2e47dda5f30ed3c58ade8"></div>
+  <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/8509b87880c2e47dda5f30ed3c58ade8" onerror="window.__rwAdFrameFailed()"></script>
+</body>
+</html>

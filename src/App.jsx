@@ -12,6 +12,7 @@ import LegalPage from "./components/LegalPage.jsx";
 import Footer from "./components/Footer.jsx";
 import HomePage from "./components/HomePage.jsx";
 import NotFound from "./components/NotFound.jsx";
+import AdSlot from "./components/AdSlot.jsx";
 import { useRouter } from "./router.jsx";
 import { buildMeta, applyMetaClient } from "./seo.js";
 
@@ -49,6 +50,7 @@ export default function App() {
                 </div>
 
                 {route.kind === "home" && <HomePage />}
+                {route.kind === "home" && <AdSlot key={`ad-home-${route.path}`} slot="home-bottom" />}
                 {route.kind === "legal" && <LegalPage page={route.page} />}
                 {route.kind === "not-found" && <NotFound lang={route.lang} />}
 
@@ -56,7 +58,10 @@ export default function App() {
                     <>
                         <h1 className="rw-sr-only">{meta.h1}</h1>
                         {isRide ? <RideApp route={route} /> : isAnimon ? <AnimonApp route={route} /> : <EleonApp route={route} />}
+                        {/* Anuncios separados entre sí por la guía/FAQ, nunca dentro de la herramienta */}
+                        <AdSlot key={`ad-content-${route.path}`} slot="game-content" />
                         <GameGuide game={activeGame} />
+                        <AdSlot key={`ad-footer-${route.path}`} slot="game-footer" />
                     </>
                 )}
 

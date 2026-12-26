@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Anuncios nativos: discretos, separados del contenido y con altura estable.
+   El anuncio se renderiza dentro de un iframe aislado (ver content-frame.html).
+   ========================================================================== */
+.rw-ad {
+  width: 100%;
+  max-width: 1380px;
+  margin: clamp(32px, 5vw, 52px) auto;
+  padding-inline: clamp(16px, 3vw, 36px);
+}
+
+.rw-ad-card {
+  max-width: 728px;
+  margin: 0 auto;
+  padding: 10px 12px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rw-ad-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.rw-ad-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.rw-ad-close {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  margin: -2px -6px -2px 0;
+  padding: 2px 6px;
+  color: var(--tenue);
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.rw-ad-close:hover {
+  color: var(--blanco);
+  background: var(--panel2);
+}
+
+.rw-ad-box {
+  position: relative;
+  overflow: hidden;
+  min-height: 210px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.18);
+  transition: height 0.2s ease;
+}
+
+.rw-ad-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.rw-ad-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(
+        100deg,
+        transparent 20%,
+        rgba(243, 238, 226, 0.05) 50%,
+        transparent 80%
+      )
+      0 0 / 220% 100% no-repeat,
+    rgba(243, 238, 226, 0.025);
+  animation: rw-ad-shimmer 1.6s linear infinite;
+}
+
+.rw-ad.is-ready .rw-ad-skeleton {
+  display: none;
+}
+
+@keyframes rw-ad-shimmer {
+  from { background-position: 120% 0, 0 0; }
+  to { background-position: -120% 0, 0 0; }
+}
+
+@media (max-width: 680px) {
+  .rw-ad-box { min-height: 250px; }
+  .rw-ad-card { padding: 8px 10px 10px; }
+  /* En móvil dejamos un solo bloque publicitario por página para no saturar. */
+  .rw-ad[data-slot="game-footer"] { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-ad-box { transition: none; }
+  .rw-ad-skeleton { animation: none; }
+}
