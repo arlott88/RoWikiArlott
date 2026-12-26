@@ -53,6 +53,45 @@
   background: var(--panel2);
 }
 
+/* Aviso amable cuando el anuncio o su script fueron bloqueados */
+.rw-ad--notice {
+  margin-block: clamp(20px, 3vw, 32px);
+}
+.rw-ad-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  max-width: 640px;
+  padding: 12px 14px;
+}
+.rw-ad-notice-text {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--tenue);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.rw-ad-notice-close {
+  flex: 0 0 auto;
+  appearance: none;
+  background: var(--panel2);
+  color: var(--blanco);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.rw-ad-notice-close:hover {
+  border-color: var(--border-strong);
+  color: var(--oro);
+}
+
 .rw-ad-box {
   position: relative;
   overflow: hidden;

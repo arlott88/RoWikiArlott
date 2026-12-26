@@ -82,10 +82,20 @@
         });
       }
 
-      window.__rwAdFrameFailed = function () {
+      function finish(type) {
         if (finished) return;
         finished = true;
-        post({ source: "rowikiarlott-ad-frame", type: "empty" });
+        post({ source: "rowikiarlott-ad-frame", type: type });
+      }
+
+      // El script del anuncio no se pudo cargar (bloqueador, red, etc.).
+      window.__rwAdFrameBlocked = function () {
+        finish("blocked");
+      };
+
+      // El script cargó pero no llegó a pintar nada.
+      window.__rwAdFrameFailed = function () {
+        finish("empty");
       };
 
       function start() {
@@ -126,6 +136,6 @@
 </head>
 <body>
   <div id="container-8509b87880c2e47dda5f30ed3c58ade8"></div>
-  <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/8509b87880c2e47dda5f30ed3c58ade8" onerror="window.__rwAdFrameFailed()"></script>
+  <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/8509b87880c2e47dda5f30ed3c58ade8" onerror="window.__rwAdFrameBlocked()"></script>
 </body>
 </html>
