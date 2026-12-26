@@ -51,23 +51,32 @@ export function Panel({ t, title, children }) {
     );
 }
 
-export function MoveTable({ t, rows }) {
-    const cols = ["level", "name", "type", "category", "power", "accuracy", "pp", "description"];
-    const cell = (m, c) => {
-        if (c === "type" && m.type) return <Tag id={m.type} />;
-        if (c === "category" && m.category) return t(`cat_${m.category}`, m.category);
-        return m[c] ?? "—";
-    };
+// Lista compacta: al tocar un movimiento se despliegan sus detalles y su efecto
+// marked: ids de los movimientos del set recomendado, se destacan en la lista completa
+export function MoveTable({ t, rows, marked }) {
     return (
-        <div className="rh-scroll">
-            <table className="rh-table">
-                <thead><tr>{cols.map((c) => <th key={c}>{t(c)}</th>)}</tr></thead>
-                <tbody>
-                {rows.map((m, i) => (
-                    <tr key={i}>{cols.map((c) => <td key={c}>{cell(m, c)}</td>)}</tr>
-                ))}
-                </tbody>
-            </table>
+        <div className="el-moves">
+            <div className="el-move-head" aria-hidden="true">
+                <span>{t("level")}</span><span>{t("name")}</span><span>{t("type")}</span><span>{t("power")}</span>
+            </div>
+            {rows.map((m, i) => (
+                <details key={`${m.id}-${m.level}-${i}`} className={marked?.has(m.id) ? "rec" : undefined}>
+                    <summary>
+                        <span>{m.level}</span>
+                        <b>{marked?.has(m.id) && <i className="el-star" title={t("inSet")} aria-label={t("inSet")}>★ </i>}{m.name}</b>
+                        <span>{m.type && <Tag id={m.type} />}</span>
+                        <span>{m.power ?? "—"}</span>
+                    </summary>
+                    <div className="el-move-more">
+                        <dl>
+                            <div><dt>{t("category")}</dt><dd>{m.category ? t(`cat_${m.category}`, m.category) : "—"}</dd></div>
+                            <div><dt>{t("accuracy")}</dt><dd>{m.accuracy ?? "—"}</dd></div>
+                            <div><dt>{t("pp")}</dt><dd>{m.pp ?? "—"}</dd></div>
+                        </dl>
+                        <p>{m.description}</p>
+                    </div>
+                </details>
+            ))}
         </div>
     );
 }
