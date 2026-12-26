@@ -7,7 +7,7 @@ import LOCATIONS from "../data/locations.js";
 import { STATS, total } from "./EleonPedia.jsx";
 import { TIER_OF, TIER_COLOR, SET_OF, setAtLevel } from "../data/rating.js";
 import { build } from "../data/natures.js";
-import { TCtx, Panel, MoveTable, Tag } from "./Reference.jsx";
+import { TCtx, Panel, MoveTable, Tag, TYPE_COLOR } from "./Reference.jsx";
 import EleonImage from "./EleonImage.jsx";
 import RouteMap, { onMap } from "./RouteMap.jsx";
 
@@ -50,24 +50,61 @@ export function Detail({ t, id }) {
         root = prev;
     }
     const need = (v) => [v.level && `${t("level")} ${v.level}`, v.item && `${t("specialEvo")} ${t(`item.${v.item}`, v.item)}`].filter(Boolean).join(" · ");
+    const card = (x, children) => (
+        <Link className={`el-evo-card${x.id === e.id ? " on" : ""}`} to={eleonDetailPath(lang, x)} aria-current={x.id === e.id ? "page" : undefined}
+              style={{ "--c": TYPE_COLOR[x.types.at(-1)] }}>
+            <EleonImage name={x.name} size={40} />
+            <span>{x.name}</span>
+            {children}
+        </Link>
+    );
+    // Muchas variantes finales (como Morfur): cuadrícula en vez de ramas apiladas
+    const fan = (x) => {
+        const level = x.evolvesTo[0].level;
+        const same = x.evolvesTo.every((v) => v.level === level);
+        return (
+            <div className="el-fan">
+                <div className="el-fan-root">
+                    {card(x)}
+                    <p>
+                        <b>{x.evolvesTo.length} {t("evoForms")}</b>
+                        {same && level && <span>{t("level")} {level}. </span>}
+                        <span>{t("evoChoose")}</span>
+                    </p>
+                </div>
+                <ul>
+                    {x.evolvesTo.map((v) => (
+                        <li key={v.into}>
+                            {card(byId[v.into], (
+                                <>
+                                    <Tag id={byId[v.into].types.at(-1)} />
+                                    <small>{v.item ? t(`item.${v.item}`, v.item) : need(v)}</small>
+                                    {!same && v.item && v.level && <small>{t("level")} {v.level}</small>}
+                                </>
+                            ))}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        );
+    };
     // Cadena completa: imagen y nombre de cada etapa, con el requisito en la flecha
     const stage = (x) => (
-        <div className="el-evo">
-            <Link className={`el-evo-card${x.id === e.id ? " on" : ""}`} to={eleonDetailPath(lang, x)} aria-current={x.id === e.id ? "page" : undefined}>
-                <EleonImage name={x.name} size={40} />
-                <span>{x.name}</span>
-            </Link>
-            {x.evolvesTo.length > 0 && (
-                <div className="el-evo-next">
-                    {x.evolvesTo.map((v) => (
-                        <div key={v.into} className="el-evo-step">
-                            <span className="el-evo-need">{need(v)}</span>
-                            {stage(byId[v.into])}
-                        </div>
-                    ))}
-                </div>
-            )}
-        </div>
+        x.evolvesTo.length > 2 && x.evolvesTo.every((v) => !byId[v.into].evolvesTo.length) ? fan(x) : (
+            <div className="el-evo">
+                {card(x)}
+                {x.evolvesTo.length > 0 && (
+                    <div className="el-evo-next">
+                        {x.evolvesTo.map((v) => (
+                            <div key={v.into} className="el-evo-step">
+                                <span className="el-evo-need">{need(v)}</span>
+                                {stage(byId[v.into])}
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        )
     );
 
     return (

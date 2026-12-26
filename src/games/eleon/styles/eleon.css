@@ -336,3 +336,22 @@
 .el-place-tags > span { padding: 3px 9px; border-radius: 6px; background: rgba(0, 0, 0, .35); color: var(--blanco); font-size: 0.82rem; font-weight: 600; }
 .el-place-tags > .el-time-day { color: #ffd75e; }
 .el-place-tags > .el-time-night { color: #9fc0ff; }
+
+/* Evolución con muchas variantes: cuadrícula ordenada, una tarjeta por forma */
+.el-fan-root { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.el-fan-root > .el-evo-card { flex: none; }
+.el-fan-root p { margin: 0; font-size: 0.88rem; color: var(--tenue); line-height: 1.5; }
+.el-fan-root p b { display: block; color: var(--blanco); font-size: 1rem; }
+.el-fan ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.el-fan li { display: grid; min-width: 0; }
+.el-fan li .el-evo-card { width: auto; justify-content: flex-start; padding: 8px 4px; border-top-color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--panel)); }
+.el-fan li .el-evo-card.on { border-color: var(--oro); }
+.el-fan .el-tag { margin: 0; font-size: 0.62rem; }
+.el-fan small { color: var(--oro); font-size: 0.76rem; font-weight: 600; }
+@media (max-width: 420px) {
+  .el-fan ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .el-fan li .el-evo-card { font-size: 0.74rem; }
+  .el-fan small { font-size: 0.68rem; }
+}
+/* Sin imagen todavía: se reserva el hueco para que las tarjetas queden alineadas */
+.el-fan li .el-evo-card:not(:has(img))::before { content: "?"; display: grid; place-items: center; width: 52px; height: 52px; border: 1px dashed var(--border-strong); border-radius: 50%; color: var(--tenue); font-size: 1.3rem; }
