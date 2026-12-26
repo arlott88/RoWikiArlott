@@ -303,9 +303,9 @@ Ejemplo:
 ```js
 export const GAMES = [
     {
-        id: "ride",
-        name: "Ride and Hatch",
-        tag: "Calculadora + Wiki",
+        id: "eleon",
+        name: "Eleon",
+        tag: "Wiki",
         accent: "#d6b45a",
     },
     // Agregar el nuevo juego sin eliminar los anteriores.

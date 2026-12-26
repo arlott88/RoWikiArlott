@@ -13,7 +13,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/lilita-one": "^5.3.1",
     "@fontsource/titan-one": "^5.3.1",
     "@lingo.dev/compiler": "^0.4.16",
     "@vercel/analytics": "^2.0.1",

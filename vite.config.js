@@ -23,7 +23,6 @@ export default defineConfig({
   plugins: [react()],
   define: {
     __LAST_UPDATE_ANIMON__: JSON.stringify(lastCommitDate("src/games/animon")),
-    __LAST_UPDATE_RIDE__: JSON.stringify(lastCommitDate("src/games/ride-and-hatch")),
     __LAST_UPDATE_ELEON__: JSON.stringify(lastCommitDate("src/games/eleon")),
   },
 });

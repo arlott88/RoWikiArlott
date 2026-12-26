@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { GAMES } from "./data/gamesList.js";
 import { useT } from "./i18n.jsx";
 import { Link, useLang } from "./router.jsx";
-import { animonPath, eleonPath, homePath, ridePath } from "./routes.js";
+import { animonPath, eleonPath, homePath } from "./routes.js";
 import GameLogo, { hasLogo } from "./components/GameLogo.jsx";
 import "./sidebar.css";
 
@@ -46,7 +46,7 @@ export default function Sidebar({ activeGame }) {
                 {GAMES.map((game) => {
                     const isActive = activeGame === game.id;
                     const name = t(`game.${game.id}.name`, { fallback: game.name });
-                    const to = game.id === "animon" ? animonPath(lang) : game.id === "eleon" ? eleonPath(lang) : ridePath(lang);
+                    const to = game.id === "animon" ? animonPath(lang) : eleonPath(lang);
 
                     return (
                         <Link

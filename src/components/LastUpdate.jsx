@@ -7,7 +7,7 @@ export function formatDate(iso) {
 }
 
 export default function LastUpdate({ date }) {
-    const t = useT("ride-and-hatch");
+    const t = useT();
     if (!date) return null;
 
     return (

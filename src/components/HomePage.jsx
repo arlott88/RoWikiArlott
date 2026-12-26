@@ -1,31 +1,32 @@
 import React from "react";
 import dex from "../games/animon/data/anidex.js";
 import abilities from "../games/animon/data/abilities.js";
-import { PETS, ALL_EGGS } from "../games/ride-and-hatch/data/petsData.js";
+import eleons from "../games/eleon/data/eleons.js";
 import { Link, useLang } from "../router.jsx";
-import { animonPath, ridePath } from "../routes.js";
+import { animonPath, eleonPath } from "../routes.js";
+
+const ELEON_TYPES = new Set(eleons.flatMap((e) => e.types)).size;
 
 const COPY = {
     es: {
-        kicker: "Wikis y calculadoras · Juegos de Roblox",
-        h1: "RoWikiArlott: wikis y calculadoras para juegos de Roblox",
-        intro: "Datos verificados, calculadoras y guías para progresar más rápido en Animon y Ride and Hatch. Elige un juego o entra directo a la herramienta que necesitas.",
+        kicker: "Wikis y herramientas · Juegos de Roblox",
+        h1: "RoWikiArlott: wikis de Eleon y Animon para Roblox",
+        intro: "Datos verificados, calculadoras y guías para progresar más rápido en Eleon y Animon. Elige un juego o entra directo a la herramienta que necesitas.",
         stats: [
+            [eleons.length, "Eleon documentados"],
+            [ELEON_TYPES, "tipos de Eleon"],
             [dex.length, "fichas de Animon"],
             [Object.keys(abilities).length, "habilidades"],
-            [Object.keys(PETS).length, "mascotas de Ride and Hatch"],
-            [ALL_EGGS.length, "huevos documentados"],
         ],
-        ride: {
-            name: "Ride and Hatch",
-            desc: "Calculadora de huevos con probabilidades ajustadas por Suerte y Rebirth, wiki completa de mascotas, mutaciones, comparador de ingresos y requisitos de cada Rebirth.",
-            cta: "Abrir la wiki de pets →",
+        eleon: {
+            name: "Eleon",
+            desc: "Eleonpedia completa con estadísticas base, tipos, evoluciones, movimientos, pasivas y naturaleza; tier list de SS a D, creador de equipos de 6 y tabla de tipos.",
+            cta: "Abrir la Eleonpedia →",
             links: [
-                ["wiki", "Wiki de Pets"],
-                ["eggs", "Calculadora de huevos"],
-                ["mutations", "Mutaciones"],
-                ["compare", "Comparador"],
-                ["rebirths", "Rebirths"],
+                ["pedia", "Eleonpedia"],
+                ["tierlist", "Tier List"],
+                ["team", "Armar equipo"],
+                ["types", "Tipos"],
             ],
         },
         animon: {
@@ -46,25 +47,24 @@ const COPY = {
         },
     },
     en: {
-        kicker: "Wikis and calculators · Roblox games",
-        h1: "RoWikiArlott: wikis and calculators for Roblox games",
-        intro: "Verified data, calculators and guides to progress faster in Animon and Ride and Hatch. Pick a game or jump straight into the tool you need.",
+        kicker: "Wikis and tools · Roblox games",
+        h1: "RoWikiArlott: Eleon and Animon wikis for Roblox",
+        intro: "Verified data, calculators and guides to progress faster in Eleon and Animon. Pick a game or jump straight into the tool you need.",
         stats: [
+            [eleons.length, "Eleon documented"],
+            [ELEON_TYPES, "Eleon types"],
             [dex.length, "Animon entries"],
             [Object.keys(abilities).length, "abilities"],
-            [Object.keys(PETS).length, "Ride and Hatch pets"],
-            [ALL_EGGS.length, "documented eggs"],
         ],
-        ride: {
-            name: "Ride and Hatch",
-            desc: "Egg calculator with odds adjusted by Luck and Rebirth, a complete pet wiki, mutations, income comparator and the requirements for every Rebirth.",
-            cta: "Open the pet wiki →",
+        eleon: {
+            name: "Eleon",
+            desc: "Full Eleonpedia with base stats, types, evolutions, moves, passives and natures; a tier list from SS to D, a 6-slot team builder and the type chart.",
+            cta: "Open the Eleonpedia →",
             links: [
-                ["wiki", "Pet Wiki"],
-                ["eggs", "Egg Calculator"],
-                ["mutations", "Mutations"],
-                ["compare", "Comparator"],
-                ["rebirths", "Rebirths"],
+                ["pedia", "Eleonpedia"],
+                ["tierlist", "Tier List"],
+                ["team", "Team Builder"],
+                ["types", "Types"],
             ],
         },
         animon: {
@@ -104,16 +104,16 @@ export default function HomePage() {
             </header>
 
             <div className="rw-home-grid">
-                <article className="rw-home-game" data-game="ride">
-                    <span className="rw-home-game-tag">Ride and Hatch</span>
-                    <h2>{c.ride.name}</h2>
-                    <p>{c.ride.desc}</p>
+                <article className="rw-home-game" data-game="eleon">
+                    <span className="rw-home-game-tag">Eleon</span>
+                    <h2>{c.eleon.name}</h2>
+                    <p>{c.eleon.desc}</p>
                     <div className="rh-chips">
-                        {c.ride.links.map(([tab, label]) => (
-                            <Link key={tab} className="rh-chip" to={ridePath(lang, tab)}>{label}</Link>
+                        {c.eleon.links.map(([view, label]) => (
+                            <Link key={view} className="rh-chip" to={eleonPath(lang, view)}>{label}</Link>
                         ))}
                     </div>
-                    <Link className="rh-chip rw-home-cta" to={ridePath(lang, "wiki")}>{c.ride.cta}</Link>
+                    <Link className="rh-chip rw-home-cta" to={eleonPath(lang, "pedia")}>{c.eleon.cta}</Link>
                 </article>
 
                 <article className="rw-home-game" data-game="animon">

@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { LanguageContext } from "../i18n.jsx";
 import { Link } from "../router.jsx";
-import { ridePath } from "../routes.js";
+import { homePath } from "../routes.js";
 
 const PAGES = {
     privacidad: {
@@ -87,7 +87,7 @@ const PAGES = {
             sections: [
                 {
                     h: "¿Qué es RoWikiArlott?",
-                    p: "RoWikiArlott reúne herramientas de cálculo, índices completos (Anidex, Pet Wiki), tablas de tipos, guías de Raids y comparadores diseñados para ayudarte a progresar más rápido en tus juegos favoritos de Roblox.",
+                    p: "RoWikiArlott reúne wikis completas de Eleon y Animon: Eleonpedia con stats, evoluciones, movimientos, tier list y equipos; Anidex con 185 fichas, crianza, raids, tipos, EVs y comparadores para progresar más rápido en tus juegos favoritos de Roblox.",
                 },
                 {
                     h: "Contacto y reportes",
@@ -101,7 +101,7 @@ const PAGES = {
             sections: [
                 {
                     h: "What is RoWikiArlott?",
-                    p: "RoWikiArlott brings together calculators, complete indexes (Anidex, Pet Wiki), type charts, Raid Boss guides, and stat comparators built to help players progress faster in Roblox games.",
+                    p: "RoWikiArlott brings together complete Eleon and Animon wikis: the Eleonpedia with stats, evolutions, moves, tier list and team builder; and the Anidex with 185 entries, breeding, raids, types, EVs and comparators to help players progress faster in Roblox games.",
                 },
                 {
                     h: "Contact and feedback",
@@ -120,8 +120,8 @@ export default function LegalPage({ page }) {
     return (
         <section className="rh-wrap rw-legal">
             <div>
-                <Link className="rh-chip" to={ridePath(lang)}>
-                    ← {lang === "en" ? "Back to Wiki" : "Volver a la Wiki"}
+                <Link className="rh-chip" to={homePath(lang)}>
+                    ← {lang === "en" ? "Back to home" : "Volver al inicio"}
                 </Link>
             </div>
             <article className="rw-legal-body">

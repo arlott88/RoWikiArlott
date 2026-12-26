@@ -2,64 +2,74 @@ import { useContext } from "react";
 import { LanguageContext } from "../i18n.jsx";
 
 export const GUIDE_CONTENT = {
-    ride: {
+    eleon: {
         es: {
-            howTitle: "Cómo usar la guía de Ride and Hatch",
+            howTitle: "Cómo usar la guía de Eleon",
             howText:
-                "Elige una pestaña arriba según lo que necesites: explora todas las mascotas en la Wiki, calcula probabilidades reales de eclosión ajustadas por tu nivel de Suerte y Boosts, compara ingresos por segundo entre dos mascotas o planifica tu próximo Rebirth marcando las mascotas que ya tienes.",
+                "Usa las pestañas superiores para recorrer la Eleonpedia, consultar la Tier List, armar tu equipo de 6 Eleon y revisar la tabla de tipos. Dentro de cada ficha encontrarás estadísticas base, evolución, movimientos, pasiva, naturaleza recomendada y dónde conseguirlo.",
             mechTitle: "Mecánicas y consejos clave",
             mechItems: [
-                "Los ingresos escalan con el tamaño (exponente 1.25), los años de la mascota (+5% por año hasta 100 años) y el multiplicador de Rebirth.",
-                "Los huevos con suerte máxima (cap según tu Rebirth) multiplican las probabilidades de rarezas altas y desbloquean mascotas Secret y Lunar.",
-                "En el Comparador puedes combinar mutaciones y nivel de Rebirth para saber exactamente qué mascota produce más dinero por segundo.",
+                "En la Eleonpedia puedes buscar por nombre y filtrar por tipo o rareza; ordena por cualquier estadística o por la suma total para detectar tus mejores opciones.",
+                "Cada ficha muestra el set de 4 movimientos recomendado según el nivel de tu Eleon, sus estadísticas, evoluciones, pasiva oculta y la ruta donde aparece.",
+                "La Tier List combina estadísticas base, pasiva, movimientos y cobertura de tipos para clasificar a todos los Eleon de SS a D.",
+                "En Armar equipo puedes elegir hasta 6 Eleon, cambiar sus movimientos y ver qué tipos cubre tu equipo y contra cuáles deberías protegerte.",
             ],
             faqTitle: "Preguntas frecuentes",
             faqs: [
                 {
-                    q: "¿Cómo se calculan las probabilidades de los huevos?",
-                    a: "La calculadora parte de las tasas base de cada huevo y aplica el multiplicador efectivo según tu nivel de Suerte, el límite de tu Rebirth y cualquier Boost activo.",
+                    q: "¿Qué es Eleon y de qué trata la Eleonpedia?",
+                    a: "Eleon es un juego de Roblox con criaturas coleccionables. La Eleonpedia reúne todas las fichas con estadísticas base, tipos, evoluciones, movimientos por nivel, pasivas y descripción de cada Eleon.",
                 },
                 {
-                    q: "¿Qué influye más en el dinero por segundo de una mascota?",
-                    a: "Su ingreso base, la mutación aplicada, el tamaño (hasta 2.0), la edad (hasta 100 años) y tu multiplicador actual de Rebirth.",
+                    q: "¿Cómo evoluciona cada Eleon?",
+                    a: "Cada ficha muestra su cadena de evolución y el requisito exacto: el nivel necesario o la piedra especial que debe usarse, como la Piedra Primordial o las piedras elementales.",
                 },
                 {
-                    q: "¿Cómo sé si ya estoy listo para hacer Rebirth?",
-                    a: "En la pestaña Rebirths selecciona tu nivel objetivo, introduce tu dinero actual y marca las mascotas requeridas que ya posees para ver cuánto te falta.",
+                    q: "¿Cómo se calcula la Tier List de Eleon?",
+                    a: "La clasificación es una guía no oficial que pondera un 50% las estadísticas (con más peso en velocidad y ataque principal), un 20% la pasiva, un 20% los movimientos y un 10% los tipos.",
                 },
                 {
-                    q: "¿Los datos de la calculadora son oficiales?",
-                    a: "RoWikiArlott es un proyecto independiente creado por fans. Los valores se verifican directamente con las fórmulas y tablas del juego.",
+                    q: "¿Cómo armo el mejor equipo de Eleon?",
+                    a: "En la pestaña Equipo elige hasta 6 Eleon y sus movimientos. La herramienta revisa la cobertura de tipos, los tipos sin ventaja, los puntos débiles y te sugiere cambios para completar el equipo.",
+                },
+                {
+                    q: "¿Los datos de Eleon son oficiales?",
+                    a: "RoWikiArlott es una wiki independiente creada por fans. Los datos se recopilan del juego y pueden cambiar con las actualizaciones.",
                 },
             ],
         },
         en: {
-            howTitle: "How to use the Ride and Hatch guide",
+            howTitle: "How to use the Eleon guide",
             howText:
-                "Pick a tab above based on your goal: browse every pet in the Wiki, calculate real hatch odds adjusted by your Luck level and Boosts, compare income per second between two pets, or plan your next Rebirth by checking off the pets you already own.",
+                "Use the top tabs to browse the Eleonpedia, check the Tier List, build your team of 6 Eleon and review the type chart. Each detail page shows base stats, evolution, moves, passive ability, recommended nature and where to find it.",
             mechTitle: "Key mechanics and tips",
             mechItems: [
-                "Income scales with pet size (1.25 exponent), age (+5% per year up to 100 years), and your Rebirth multiplier.",
-                "Raising Luck up to your Rebirth cap boosts high-rarity odds and improves your chances for Secret and Lunar pets.",
-                "In the Comparator you can combine mutations and Rebirth levels to see which pet generates more money per second.",
+                "In the Eleonpedia you can search by name and filter by type or rarity; sort by any stat or total to spot your best picks.",
+                "Every entry shows a recommended 4-move set for your Eleon's level, along with stats, evolutions, hidden passive and the route where it appears.",
+                "The Tier List combines base stats, passive, moves and type coverage to rank every Eleon from SS to D.",
+                "In the Team Builder you can pick up to 6 Eleon, change their moves and see which types your team covers and which ones you should watch out for.",
             ],
             faqTitle: "Frequently asked questions",
             faqs: [
                 {
-                    q: "How are egg hatch odds calculated?",
-                    a: "The calculator starts from each egg's base rates and applies the effective multiplier from your Luck level, Rebirth cap, and any active Boost.",
+                    q: "What is Eleon and what does the Eleonpedia include?",
+                    a: "Eleon is a Roblox game with collectible creatures. The Eleonpedia gathers every entry with base stats, types, evolutions, moves by level, passives and a short description.",
                 },
                 {
-                    q: "What affects a pet's money per second the most?",
-                    a: "Its base income, active mutation, size (up to 2.0), age (up to 100 years), and your current Rebirth multiplier.",
+                    q: "How does each Eleon evolve?",
+                    a: "Each entry shows its evolution chain and exact requirement: the level needed or the special stone to use, such as the Primordial Stone or elemental stones.",
                 },
                 {
-                    q: "How do I check if I am ready for a Rebirth?",
-                    a: "Open the Rebirths tab, select your target Rebirth, enter your current money, and check off the required pets you already have.",
+                    q: "How is the Eleon Tier List calculated?",
+                    a: "It is an unofficial guide weighted 50% stats (speed and main attack matter more), 20% passive, 20% moves and 10% types.",
                 },
                 {
-                    q: "Are these calculator numbers official?",
-                    a: "RoWikiArlott is an independent fan-made wiki. All values are verified against the game's formulas and data tables.",
+                    q: "How do I build the best Eleon team?",
+                    a: "In the Team Builder, pick up to 6 Eleon and their moves. The tool checks type coverage, missing advantages, weak spots and suggests swaps to complete your team.",
+                },
+                {
+                    q: "Is the Eleon data official?",
+                    a: "RoWikiArlott is an independent fan-made wiki. Data is collected from the game and may change after updates.",
                 },
             ],
         },

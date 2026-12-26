@@ -2,7 +2,6 @@
 // El globo aparece al pasar el mouse, al hacer clic (queda fijo) o al enfocar con teclado.
 import { useState } from "react";
 import { useT } from "../i18n.jsx";
-import "../games/ride-and-hatch/styles/EggCalculator.css";
 
 const estiloAroDorado = {
     border: "3px solid var(--oro, #d6b45a)",
@@ -12,7 +11,7 @@ const estiloAroDorado = {
 };
 
 export default function Mascota({ texto }) {
-    const t = useT("ride-and-hatch");
+    const t = useT();
     const [abierto, setAbierto] = useState(false);
     const [fijado, setFijado] = useState(false);
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   seo.css — Resets para enlaces reales (<a>), home, 404, ficha de pet y
+   seo.css — Resets para enlaces reales (<a>), home, 404 y
    utilidades de accesibilidad/SEO.
    ========================================================================== */
 
@@ -21,7 +21,6 @@ a.rw-game-btn,
 a.rw-lang-btn,
 a.rh-tab,
 a.rh-chip,
-a.rh-egg,
 a.an-open,
 a.an-tl-chip {
   text-decoration: none;
@@ -38,18 +37,6 @@ a.rw-lang-btn {
 
 a.rh-chip {
   display: inline-block;
-}
-
-/* Nombre de pet en la tabla de la Wiki */
-.rh-pet-link {
-  color: var(--blanco);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
-}
-.rh-pet-link:hover {
-  color: var(--oro);
-  border-bottom-color: var(--oro);
 }
 
 /* ==========================================================================
@@ -208,42 +195,6 @@ a.rh-chip {
 }
 .rw-404 .rh-chips {
   justify-content: center;
-}
-
-/* ==========================================================================
-   Ficha de pet (Ride and Hatch)
-   ========================================================================== */
-.rh-subtitle {
-  margin: 22px 0 8px;
-  color: var(--oro);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-.rh-pet-detail .rh-head {
-  margin-bottom: 8px;
-}
-.rh-pet-detail h2 {
-  margin: 0 0 4px;
-  font-size: clamp(1.45rem, 2.6vw, 1.85rem);
-  letter-spacing: -0.025em;
-}
-.rh-pet-detail .rh-stats {
-  margin-top: 10px;
-}
-.rh-pet-formula {
-  margin: 10px 0 0;
-  line-height: 1.55;
-}
-.rh-pet-tools {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 4px 28px;
-  margin-top: 4px;
-}
-.rh-pet-tools .rh-chips {
-  margin-top: 0;
 }
 
 @media (max-width: 640px) {

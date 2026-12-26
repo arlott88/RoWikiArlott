@@ -1,7 +1,6 @@
 // Mapa de URLs limpias (es sin prefijo, en bajo /en) y resolución de rutas.
 // Se comparte entre cliente, servidor (SSR) y el generador de sitemap.
 import dex from "./games/animon/data/anidex.js";
-import { PETS } from "./games/ride-and-hatch/data/petsData.js";
 import eleons from "./games/eleon/data/eleons.js";
 import animonEs from "./games/animon/i18n/es.json";
 import animonEn from "./games/animon/i18n/en.json";
@@ -13,19 +12,12 @@ export const SITE_NAME = "RoWikiArlott";
 export const LANGS = ["es", "en"];
 export const DEFAULT_LANG = "es";
 
-export const RIDE_TABS = ["wiki", "mutations", "eggs", "compare", "rebirths"];
 export const ANIMON_VIEWS = ["dex", "abilities", "types", "raids", "breed", "nature", "versus", "EVs", "tierlist"];
 export const ELEON_VIEWS = ["pedia", "tierlist", "team", "types"];
 export const LEGAL_PAGES = ["privacidad", "terminos", "contacto"];
 
 const SEG = {
     es: {
-        ride: "ride",
-        mutations: "mutaciones",
-        eggs: "huevos",
-        compare: "comparador",
-        rebirths: "renacimientos",
-        pets: "mascotas",
         animon: "animon",
         dex: "anidex",
         abilities: "habilidades",
@@ -44,12 +36,6 @@ const SEG = {
         contacto: "contacto",
     },
     en: {
-        ride: "ride",
-        mutations: "mutations",
-        eggs: "eggs",
-        compare: "comparator",
-        rebirths: "rebirths",
-        pets: "pets",
         animon: "animon",
         dex: "anidex",
         abilities: "abilities",
@@ -83,28 +69,13 @@ export const slugify = (value) =>
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
 
-export const petSlug = (pet) => slugify(pet.name);
-export const humanizeEgg = (id) =>
-    `${String(id ?? "").replace(/Egg$/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2")} Egg`;
-
-const PET_BY_SLUG = new Map(Object.values(PETS).map((pet) => [petSlug(pet), pet]));
-
 export const animonById = (id) => dex.find((a) => a.id === Number(id)) ?? null;
-export const petBySlug = (slug) => PET_BY_SLUG.get(slug) ?? null;
 
 const prefix = (lang) => (lang === "en" ? "/en" : "");
 
 // ---------- Constructores de URL ----------
 
 export const homePath = (lang = DEFAULT_LANG) => prefix(lang) || "/";
-
-export const ridePath = (lang = DEFAULT_LANG, tab = "wiki") =>
-    `${prefix(lang)}/${SEG[lang].ride}${tab && tab !== "wiki" ? `/${SEG[lang][tab]}` : ""}`;
-
-export const petDetailPath = (lang = DEFAULT_LANG, petOrId) => {
-    const pet = typeof petOrId === "string" ? PETS[petOrId] : petOrId;
-    return `${prefix(lang)}/${SEG[lang].ride}/${SEG[lang].pets}/${petSlug(pet)}`;
-};
 
 export const animonPath = (lang = DEFAULT_LANG, view = "dex") =>
     `${prefix(lang)}/${SEG[lang].animon}${view && view !== "dex" ? `/${SEG[lang][view]}` : ""}`;
@@ -126,10 +97,6 @@ export function pathForRoute(route, lang = route.lang) {
     switch (route.kind) {
         case "home":
             return homePath(lang);
-        case "ride":
-            return ridePath(lang, route.tab);
-        case "ride-pet":
-            return petDetailPath(lang, route.pet);
         case "animon":
             return animonPath(lang, route.view);
         case "animon-detail":
@@ -179,7 +146,6 @@ export function matchRoute(raw = "/") {
     if (!segs.length) return make("home");
 
     if (segs.length === 1) {
-        if (segs[0] === s.ride) return make("ride", { tab: "wiki" });
         if (segs[0] === s.animon) return make("animon", { view: "dex" });
         if (segs[0] === s.eleon) return make("eleon", { view: "pedia" });
         const page = LEGAL_PAGES.find((p) => s[p] === segs[0]);
@@ -187,10 +153,6 @@ export function matchRoute(raw = "/") {
     }
 
     if (segs.length === 2) {
-        if (segs[0] === s.ride) {
-            const tab = RIDE_TABS.find((t) => t !== "wiki" && s[t] === segs[1]);
-            if (tab) return make("ride", { tab });
-        }
         if (segs[0] === s.animon) {
             const view = ANIMON_VIEWS.find((v) => v !== "dex" && s[v] === segs[1]);
             if (view) return make("animon", { view });
@@ -202,10 +164,6 @@ export function matchRoute(raw = "/") {
     }
 
     if (segs.length === 3) {
-        if (segs[0] === s.ride && segs[1] === s.pets) {
-            const pet = petBySlug(segs[2]);
-            if (pet) return make("ride-pet", { pet });
-        }
         if (segs[0] === s.animon && segs[1] === s.dex) {
             const m = /^(\d+)(?:-|$)/.exec(segs[2]);
             const animon = m ? animonById(m[1]) : null;
@@ -230,8 +188,6 @@ export function allCanonicalRoutes() {
     const list = [];
     for (const lang of LANGS) {
         list.push({ kind: "home", lang, path: homePath(lang) });
-        for (const tab of RIDE_TABS) list.push({ kind: "ride", lang, tab, path: ridePath(lang, tab) });
-        for (const pet of Object.values(PETS)) list.push({ kind: "ride-pet", lang, pet, path: petDetailPath(lang, pet) });
         for (const view of ANIMON_VIEWS) list.push({ kind: "animon", lang, view, path: animonPath(lang, view) });
         for (const animon of dex) list.push({ kind: "animon-detail", lang, animon, path: animonDetailPath(lang, animon) });
         for (const view of ELEON_VIEWS) list.push({ kind: "eleon", lang, view, path: eleonPath(lang, view) });

@@ -1,8 +1,7 @@
-/* global __LAST_UPDATE_ANIMON__, __LAST_UPDATE_RIDE__ */
+/* global __LAST_UPDATE_ANIMON__, __LAST_UPDATE_ELEON__ */
 import React, { useEffect, useMemo } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import Sidebar from "./Sidebar.jsx";
-import RideApp from "./games/ride-and-hatch/RideApp.jsx";
 import { LanguageSelector } from "./i18n.jsx";
 import AnimonApp from "./games/animon/AnimonApp.jsx";
 import EleonApp from "./games/eleon/EleonApp.jsx";
@@ -20,7 +19,6 @@ import { buildMeta, applyMetaClient } from "./seo.js";
 // Sale automáticamente del último commit de su carpeta (ver vite.config.js);
 // si no se puede leer (sin git / clon superficial) se usa la fecha de respaldo.
 const LAST_UPDATES = {
-    ride: __LAST_UPDATE_RIDE__ ?? "2026-12-20",
     animon: __LAST_UPDATE_ANIMON__ ?? "2026-12-20",
     eleon: __LAST_UPDATE_ELEON__ ?? "2026-12-20",
 };
@@ -28,12 +26,11 @@ const LAST_UPDATES = {
 export default function App() {
     const { route } = useRouter();
     const meta = useMemo(() => buildMeta(route), [route]);
-    const isRide = route.kind === "ride" || route.kind === "ride-pet";
     const isAnimon = route.kind === "animon" || route.kind === "animon-detail";
     const isEleon = route.kind === "eleon" || route.kind === "eleon-detail";
-    const isGame = isRide || isAnimon || isEleon;
-    const activeGame = isRide ? "ride" : isAnimon ? "animon" : isEleon ? "eleon" : "";
-    const themeGame = isAnimon ? "animon" : isEleon ? "eleon" : "ride";
+    const isGame = isAnimon || isEleon;
+    const activeGame = isAnimon ? "animon" : isEleon ? "eleon" : "";
+    const themeGame = activeGame || "home";
 
     useEffect(() => {
         applyMetaClient(meta);
@@ -57,7 +54,7 @@ export default function App() {
                 {isGame && (
                     <>
                         <h1 className="rw-sr-only">{meta.h1}</h1>
-                        {isRide ? <RideApp route={route} /> : isAnimon ? <AnimonApp route={route} /> : <EleonApp route={route} />}
+                        {isAnimon ? <AnimonApp route={route} /> : <EleonApp route={route} />}
                         {/* Anuncios separados entre sí por la guía/FAQ, nunca dentro de la herramienta */}
                         <AdSlot key={`ad-content-${route.path}`} slot="game-content" />
                         <GameGuide game={activeGame} />

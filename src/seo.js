@@ -1,13 +1,9 @@
-/* global __LAST_UPDATE_ANIMON__, __LAST_UPDATE_RIDE__ */
+/* global __LAST_UPDATE_ANIMON__, __LAST_UPDATE_ELEON__ */
 // Metadatos únicos por ruta (title, description, canonical, hreflang, Open Graph,
 // Twitter y JSON-LD) + sitemap.xml y robots.txt. Se usa en SSR/prerender y en cliente.
 import dex from "./games/animon/data/anidex.js";
 import abilities from "./games/animon/data/abilities.js";
 import eleons from "./games/eleon/data/eleons.js";
-import rideEs from "./games/ride-and-hatch/i18n/es.json";
-import rideEn from "./games/ride-and-hatch/i18n/en.json";
-import { ECONOMY } from "./games/ride-and-hatch/data/gameData.js";
-import { petIncome } from "./games/ride-and-hatch/utils/statFormulas.js";
 import { GUIDE_CONTENT } from "./components/GameGuide.jsx";
 import {
     ANIMON_DICT,
@@ -20,57 +16,27 @@ import {
     eleonName,
     eleonPath,
     homePath,
-    humanizeEgg,
     pathForRoute,
-    ridePath,
 } from "./routes.js";
 
 const STAT_KEYS = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
-const RIDE_DICT = { es: rideEs, en: rideEn };
+const ELEON_COUNT = eleons.length;
+const ELEON_TYPE_COUNT = new Set(eleons.flatMap((e) => e.types)).size;
 
 const LAST_UPDATE = {
     animon: typeof __LAST_UPDATE_ANIMON__ !== "undefined" && __LAST_UPDATE_ANIMON__ ? __LAST_UPDATE_ANIMON__ : "2026-12-20",
-    ride: typeof __LAST_UPDATE_RIDE__ !== "undefined" && __LAST_UPDATE_RIDE__ ? __LAST_UPDATE_RIDE__ : "2026-12-20",
     eleon: typeof __LAST_UPDATE_ELEON__ !== "undefined" && __LAST_UPDATE_ELEON__ ? __LAST_UPDATE_ELEON__ : "2026-12-20",
 };
 
-const latest = () =>
-    Math.max(LAST_UPDATE.animon, LAST_UPDATE.ride, LAST_UPDATE.eleon);
+const latest = () => Math.max(LAST_UPDATE.animon, LAST_UPDATE.eleon);
 
 // Etiquetas y descripciones únicas de cada sección estática.
 const META = {
     es: {
         home: {
-            title: "RoWikiArlott — Wikis y calculadoras: Animon y Ride and Hatch",
-            description: "Wikis y calculadoras para juegos de Roblox: Anidex de Animon con 185 fichas, crianza, raids, tipos, EVs y calculadora de huevos de Ride and Hatch.",
-            h1: "RoWikiArlott: wikis y calculadoras para juegos de Roblox",
-        },
-        ride: {
-            wiki: {
-                title: "Pets de Ride and Hatch — Ingresos, rareza y velocidad",
-                description: "Lista completa de los 56 pets de Ride and Hatch (Roblox) con rareza, bioma, huevo, ingreso base por segundo, ingreso al año 100 y velocidad de montura.",
-                h1: "Wiki de Pets de Ride and Hatch",
-            },
-            mutations: {
-                title: "Mutaciones de Ride and Hatch — Primordial y su multiplicador",
-                description: "Consulta la mutación Primordial de Ride and Hatch (Roblox): multiplicador de ingresos ×1.5, cómo se consigue con la Piedra Primordial, probabilidad y precio.",
-                h1: "Mutaciones de Ride and Hatch",
-            },
-            eggs: {
-                title: "Huevos de Ride and Hatch — Calculadora de probabilidades",
-                description: "Calcula las probabilidades reales de eclosión de cada huevo de Ride and Hatch (Roblox) según tu nivel de Suerte, tu Rebirth y los boosts de evento activos.",
-                h1: "Calculadora de huevos de Ride and Hatch",
-            },
-            compare: {
-                title: "Comparador de Pets de Ride and Hatch — Dinero por segundo",
-                description: "Compara dos mascotas de Ride and Hatch (Roblox) por dinero por segundo combinando tamaño, edad, mutación y multiplicador de Rebirth para ver cuál rinde más.",
-                h1: "Comparador de pets de Ride and Hatch",
-            },
-            rebirths: {
-                title: "Rebirths de Ride and Hatch — Requisitos y multiplicadores",
-                description: "Guía de Rebirths de Ride and Hatch (Roblox): costo en dinero, pets requeridos de cada bioma, multiplicador de ingresos, capacidad y suerte máxima por Rebirth.",
-                h1: "Rebirths de Ride and Hatch",
-            },
+            title: "RoWikiArlott — Wiki de Eleon y Animon en Roblox",
+            description: `Wikis y herramientas de Roblox: Eleonpedia con ${ELEON_COUNT} Eleon (stats, evoluciones, movimientos, tier list, equipos y tipos) y el Anidex de Animon con ${dex.length} fichas, crianza, raids y EVs.`,
+            h1: "RoWikiArlott: wikis de Eleon y Animon para Roblox",
         },
         animon: {
             dex: {
@@ -121,23 +87,23 @@ const META = {
         },
         eleon: {
             pedia: {
-                title: "Eleonpedia — Eleon con stats, evoluciones, movimientos y pasiva",
-                description: "Consulta la Eleonpedia: fichas de Eleon con estadísticas base, evolución, movimientos por nivel, descripción y habilidad pasiva con lo que desbloquea.",
+                title: "Eleonpedia — Wiki de Eleon en Roblox: stats y movimientos",
+                description: `Explora la Eleonpedia de Eleon (Roblox): ${ELEON_COUNT} fichas con estadísticas base, tipos, evoluciones, movimientos por nivel, pasiva oculta y descripción.`,
                 h1: "Eleonpedia — Fichas de Eleon",
             },
             tierlist: {
-                title: "Tier List de Eleon — Ranking por stats, pasiva y tipos",
-                description: "Tier list de Eleon (Roblox) de SS a D según estadísticas base, pasiva, tipos y repertorio de ataques.",
+                title: "Tier List de Eleon — Mejores Eleon de Roblox",
+                description: `Tier list de Eleon (Roblox) de SS a D: los ${ELEON_COUNT} Eleon clasificados por estadísticas, pasiva, movimientos y tipos. Descubre los mejores y sus counters.`,
                 h1: "Tier List de Eleon",
             },
             team: {
-                title: "Armar equipo de Eleon — Cobertura de tipos",
-                description: "Arma un equipo de 6 Eleon (Roblox), elige sus movimientos y revisa qué tipos cubre, sus puntos débiles y a quién cambiar.",
+                title: "Equipo de Eleon en Roblox — Cobertura de tipos",
+                description: "Arma tu equipo de 6 Eleon en Roblox: elige los mejores Eleon y sus movimientos y revisa la cobertura de tipos, puntos débiles y sugerencias para cambiar.",
                 h1: "Armar equipo de Eleon",
             },
             types: {
-                title: "Tabla de tipos de Eleon — Ventajas y desventajas",
-                description: "Consulta las ventajas y desventajas de cada tipo de Eleon (Roblox).",
+                title: "Tipos de Eleon — Tabla de fortalezas y debilidades",
+                description: `Tabla de tipos de Eleon (Roblox): consulta las ventajas y desventajas de los ${ELEON_TYPE_COUNT} tipos para preparar tu equipo y cubrir cada combate.`,
                 h1: "Tabla de tipos de Eleon",
             },
         },
@@ -160,42 +126,15 @@ const META = {
         },
         notFound: {
             title: "Página no encontrada (404) — RoWikiArlott",
-            description: "La página que buscas no existe o ha cambiado de dirección. Explora las wikis y calculadoras de Animon y Ride and Hatch en RoWikiArlott.",
+            description: "La página que buscas no existe o ha cambiado de dirección. Explora la wiki de Eleon y el Anidex de Animon en RoWikiArlott.",
             h1: "Página no encontrada",
         },
     },
     en: {
         home: {
-            title: "RoWikiArlott — Animon & Ride and Hatch wikis and calculators",
-            description: "Wikis and calculators for Roblox games: the 185-entry Animon Anidex, breeding, raids, types, EVs, and the Ride and Hatch egg calculator and pet wiki.",
-            h1: "RoWikiArlott: wikis and calculators for Roblox games",
-        },
-        ride: {
-            wiki: {
-                title: "Ride and Hatch Pet Wiki — Income, rarity and speed",
-                description: "Full list of all 56 Ride and Hatch pets in Roblox with rarity, biome, egg, base income per second, year 100 income and mount speed.",
-                h1: "Ride and Hatch Pet Wiki",
-            },
-            mutations: {
-                title: "Ride and Hatch Mutations — Primordial multiplier and price",
-                description: "Check the Primordial mutation in Ride and Hatch on Roblox: ×1.5 income multiplier, how to get it with a Primordial Stone, success chance and price.",
-                h1: "Ride and Hatch Mutations",
-            },
-            eggs: {
-                title: "Ride and Hatch Egg Calculator — Hatch odds and Luck",
-                description: "Calculate real hatch odds for every Ride and Hatch egg in Roblox based on your Luck level, Rebirth cap and active event boosts.",
-                h1: "Ride and Hatch Egg Calculator",
-            },
-            compare: {
-                title: "Ride and Hatch Pet Comparator — Money per second",
-                description: "Compare two Ride and Hatch pets in Roblox by money per second using size, age, mutation and Rebirth multiplier to see which one earns more.",
-                h1: "Ride and Hatch Pet Comparator",
-            },
-            rebirths: {
-                title: "Ride and Hatch Rebirths — Costs and multipliers",
-                description: "Ride and Hatch Rebirth guide for Roblox: money cost, required pets from each biome, income multiplier, pet capacity and max Luck per Rebirth.",
-                h1: "Ride and Hatch Rebirths",
-            },
+            title: "RoWikiArlott — Eleon & Animon Wiki for Roblox",
+            description: `Roblox wikis and tools: Eleonpedia with ${ELEON_COUNT} Eleon (stats, evolutions, moves, tier list, teams and types) plus the Animon Anidex with ${dex.length} entries, breeding, raids and EVs.`,
+            h1: "RoWikiArlott: Eleon and Animon wikis for Roblox",
         },
         animon: {
             dex: {
@@ -246,23 +185,23 @@ const META = {
         },
         eleon: {
             pedia: {
-                title: "Eleonpedia — Eleon stats, evolutions, moves and passive",
-                description: "Browse the Eleonpedia: Eleon entries with base stats, evolution, moves learned by level, description and passive ability with what it unlocks.",
+                title: "Eleonpedia — Eleon Wiki on Roblox: stats and moves",
+                description: `Browse the Eleonpedia for Eleon on Roblox: ${ELEON_COUNT} entries with base stats, types, evolutions, moves by level, hidden passive ability and description.`,
                 h1: "Eleonpedia — Eleon entries",
             },
             tierlist: {
-                title: "Eleon Tier List — Ranked by stats, passive and types",
-                description: "Eleon (Roblox) tier list from SS to D based on base stats, passive ability, types and movepool.",
+                title: "Eleon Tier List — Best Eleon ranked (Roblox)",
+                description: `Eleon tier list for Roblox from SS to D: all ${ELEON_COUNT} Eleon ranked by base stats, passive ability, moves and types. Find the best Eleon and their counters.`,
                 h1: "Eleon Tier List",
             },
             team: {
-                title: "Eleon Team Builder — Type coverage",
-                description: "Build a team of 6 Eleon (Roblox), choose their moves and check type coverage, weak spots and who to swap.",
+                title: "Eleon Team Builder — Best team and type coverage",
+                description: "Build a team of 6 Eleon in Roblox: pick your Eleon and moves, then check type coverage, weak spots and swap suggestions for your team.",
                 h1: "Eleon Team Builder",
             },
             types: {
-                title: "Eleon Type Chart — Strengths and weaknesses",
-                description: "See the strengths and weaknesses of every Eleon (Roblox) type.",
+                title: "Eleon Type Chart — Strengths and weaknesses (Roblox)",
+                description: `Eleon type chart for Roblox: check the strengths and weaknesses of all ${ELEON_TYPE_COUNT} types to build a better team and cover every matchup.`,
                 h1: "Eleon Type Chart",
             },
         },
@@ -285,7 +224,7 @@ const META = {
         },
         notFound: {
             title: "Page not found (404) — RoWikiArlott",
-            description: "The page you are looking for does not exist or has moved. Explore the Animon and Ride and Hatch wikis and calculators on RoWikiArlott.",
+            description: "The page you are looking for does not exist or has moved. Explore the Eleon wiki and the Animon Anidex on RoWikiArlott.",
             h1: "Page not found",
         },
     },
@@ -336,12 +275,10 @@ const jsonLdFaq = (game, lang) => {
 
 const GAME_ABOUT = {
     es: {
-        ride: { "@type": "VideoGame", name: "Ride and Hatch", gamePlatform: "Roblox" },
         animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
         eleon: { "@type": "VideoGame", name: "Eleon", gamePlatform: "Roblox" },
     },
     en: {
-        ride: { "@type": "VideoGame", name: "Ride and Hatch", gamePlatform: "Roblox" },
         animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
         eleon: { "@type": "VideoGame", name: "Eleon", gamePlatform: "Roblox" },
     },
@@ -479,58 +416,6 @@ function eleonDetailMeta(route) {
     };
 }
 
-function ridePetMeta(route) {
-    const { pet, lang } = route;
-    const dict = RIDE_DICT[lang] ?? RIDE_DICT.es;
-    const name = dict[`pet.${pet.id}`] ?? pet.name;
-    const rarityKey = pet.group === "exclusive" ? "EXCLUSIVE" : pet.rarity;
-    const rarity = dict[`rarity.${rarityKey}`] ?? rarityKey;
-    const biome = dict[`biome.${pet.biomeName}`] ?? pet.biomeName;
-    const eggLabel = pet.egg
-        ? dict[`egg.${pet.egg}`] ?? humanizeEgg(pet.egg)
-        : dict[`biome.${pet.acquisition}`] ?? (pet.acquisition === "Lunar" ? dict["rarity.LUNAR"] : pet.acquisition);
-    const base = Math.round(pet.base);
-    const year100 = Math.round(petIncome(pet, 1, ECONOMY.maxPetYears));
-
-    const baseTitle = lang === "es" ? `${name} en Ride and Hatch` : `${name} in Ride and Hatch`;
-    const title = baseTitle + (lang === "es"
-        ? (baseTitle.length + 31 <= 60 ? " — Ingresos, rareza y velocidad" : " — Ingresos")
-        : (baseTitle.length + 29 <= 60 ? " — Income, rarity and speed" : " — Income"));
-    const source = pet.egg
-        ? (lang === "es" ? `huevo ${eggLabel}` : `from the ${eggLabel}`)
-        : (lang === "es" ? `se obtiene en ${eggLabel}` : `obtained from ${eggLabel}`);
-    const description = clip(lang === "es"
-        ? `Ficha de ${name} en Ride and Hatch: rareza ${rarity}, origen ${biome}, ${source}, ingreso base $${base}/s, $${year100}/s al año 100 y velocidad ${pet.speed}.`
-        : `${name} in Ride and Hatch: ${rarity} rarity, ${biome} origin, ${source}, $${base}/s base income, $${year100}/s at year 100 and ${pet.speed} mount speed.`);
-    const h1 = name;
-    const path = pathForRoute(route, lang);
-    const url = absUrl(path);
-    const items = [
-        { name: lang === "es" ? "Inicio" : "Home", path: homePath(lang) },
-        { name: "Ride and Hatch", path: ridePath(lang) },
-        { name: lang === "es" ? "Wiki de Pets" : "Pet Wiki", path: ridePath(lang, "wiki") },
-        { name, path },
-    ];
-    return {
-        lang,
-        title,
-        description,
-        h1,
-        robots: "index, follow, max-image-preview:large",
-        canonical: url,
-        alternates: alternatesFor(route),
-        ogType: "article",
-        ogImage: `${SITE_URL}/Arlott.png`,
-        jsonLd: {
-            "@context": "https://schema.org",
-            "@graph": [
-                jsonLdWebPage({ lang, url, name: title, description, about: GAME_ABOUT[lang].ride }),
-                jsonLdBreadcrumb(lang, items),
-            ],
-        },
-    };
-}
-
 function alternatesFor(route) {
     return {
         es: absUrl(pathForRoute(route, "es")),
@@ -545,7 +430,6 @@ export function buildMeta(route) {
 
     if (route.kind === "animon-detail") return animonDetailMeta(route);
     if (route.kind === "eleon-detail") return eleonDetailMeta(route);
-    if (route.kind === "ride-pet") return ridePetMeta(route);
 
     if (route.kind === "not-found") {
         return {
@@ -569,13 +453,6 @@ export function buildMeta(route) {
 
     if (route.kind === "home") {
         data = base.home;
-    } else if (route.kind === "ride") {
-        data = base.ride[route.tab];
-        about = GAME_ABOUT[lang].ride;
-        items = [{ name: lang === "es" ? "Inicio" : "Home", path: homePath(lang) }];
-        if (route.tab !== "wiki") items.push({ name: "Ride and Hatch", path: ridePath(lang) });
-        items.push({ name: data.h1, path: ridePath(lang, route.tab) });
-        if (route.tab === "wiki") faqGame = "ride";
     } else if (route.kind === "animon") {
         data = base.animon[route.view];
         about = GAME_ABOUT[lang].animon;
@@ -586,7 +463,10 @@ export function buildMeta(route) {
     } else if (route.kind === "eleon") {
         data = base.eleon[route.view];
         about = GAME_ABOUT[lang].eleon;
-        items = [{ name: lang === "es" ? "Inicio" : "Home", path: homePath(lang) }, { name: data.h1, path: eleonPath(lang, route.view) }];
+        items = [{ name: lang === "es" ? "Inicio" : "Home", path: homePath(lang) }];
+        if (route.view !== "pedia") items.push({ name: "Eleon", path: eleonPath(lang) });
+        items.push({ name: data.h1, path: eleonPath(lang, route.view) });
+        if (route.view === "pedia") faqGame = "eleon";
     } else {
         data = base.legal[route.page];
         items = [
@@ -766,7 +646,6 @@ const escXml = (value) =>
     String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function lastmodFor(route) {
-    if (route.kind === "ride" || route.kind === "ride-pet") return LAST_UPDATE.ride;
     if (route.kind === "animon" || route.kind === "animon-detail") return LAST_UPDATE.animon;
     if (route.kind === "eleon" || route.kind === "eleon-detail") return LAST_UPDATE.eleon;
     return latest();
@@ -774,13 +653,11 @@ function lastmodFor(route) {
 
 function sitemapPolicy(route) {
     if (route.kind === "home") return { changefreq: "weekly", priority: "1.0" };
-    if (route.kind === "ride" && route.tab === "wiki") return { changefreq: "weekly", priority: "0.9" };
     if (route.kind === "animon" && route.view === "dex") return { changefreq: "weekly", priority: "0.9" };
     if (route.kind === "eleon" && route.view === "pedia") return { changefreq: "weekly", priority: "0.9" };
-    if (route.kind === "ride" || route.kind === "animon" || route.kind === "eleon") return { changefreq: "monthly", priority: "0.7" };
+    if (route.kind === "animon" || route.kind === "eleon") return { changefreq: "monthly", priority: "0.7" };
     if (route.kind === "animon-detail") return { changefreq: "monthly", priority: "0.6" };
     if (route.kind === "eleon-detail") return { changefreq: "monthly", priority: "0.6" };
-    if (route.kind === "ride-pet") return { changefreq: "monthly", priority: "0.5" };
     return { changefreq: "yearly", priority: "0.2" };
 }
 

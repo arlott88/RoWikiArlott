@@ -280,7 +280,7 @@ code {
 }
 .rh-tabs::-webkit-scrollbar { display: none; }
 
-.rh-tab, .rh-chip, .rh-egg { font: inherit; color: inherit; cursor: pointer; }
+.rh-tab, .rh-chip { font: inherit; color: inherit; cursor: pointer; }
 
 .rh-tab {
   position: relative;
