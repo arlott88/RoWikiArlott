@@ -1,4 +1,4 @@
-/* global __LAST_UPDATE_ANIMON__, __LAST_UPDATE_ELEON__ */
+/* global __LAST_UPDATE_ANIMON__, __LAST_UPDATE_ELEON__, __LAST_UPDATE_HOME__, __LAST_UPDATE_LEGAL__ */
 // Metadatos únicos por ruta (title, description, canonical, hreflang, Open Graph,
 // Twitter y JSON-LD) + sitemap.xml y robots.txt. Se usa en SSR/prerender y en cliente.
 import dex from "./games/animon/data/anidex.js";
@@ -23,20 +23,40 @@ const STAT_KEYS = ["hp", "attack", "defense", "spAttack", "spDefense", "speed"];
 const ELEON_COUNT = eleons.length;
 const ELEON_TYPE_COUNT = new Set(eleons.flatMap((e) => e.types)).size;
 
-const LAST_UPDATE = {
-    animon: typeof __LAST_UPDATE_ANIMON__ !== "undefined" && __LAST_UPDATE_ANIMON__ ? __LAST_UPDATE_ANIMON__ : "2026-12-20",
-    eleon: typeof __LAST_UPDATE_ELEON__ !== "undefined" && __LAST_UPDATE_ELEON__ ? __LAST_UPDATE_ELEON__ : "2026-12-20",
+const eleonFiles = import.meta.glob("./games/eleon/assets/*.{jpg,jpeg,png,webp}", { eager: true, import: "default" });
+const imgKey = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const ELEON_IMAGES = Object.fromEntries(
+    Object.entries(eleonFiles).map(([ruta, url]) => [imgKey(ruta.split("/").pop().replace(/\.\w+$/, "")), url]),
+);
+
+const isValidIsoDate = (value) => {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const d = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 };
 
-const latest = () => Math.max(LAST_UPDATE.animon, LAST_UPDATE.eleon);
+const pickValidDate = (value, fallback = null) =>
+    isValidIsoDate(value) ? value : (isValidIsoDate(fallback) ? fallback : null);
+
+const latestDate = (...dates) => {
+    const valid = dates.filter(isValidIsoDate).sort();
+    return valid.length ? valid[valid.length - 1] : null;
+};
+
+const LAST_UPDATE = {
+    animon: pickValidDate(typeof __LAST_UPDATE_ANIMON__ !== "undefined" ? __LAST_UPDATE_ANIMON__ : null, "2026-12-20"),
+    eleon: pickValidDate(typeof __LAST_UPDATE_ELEON__ !== "undefined" ? __LAST_UPDATE_ELEON__ : null, "2026-12-20"),
+    home: pickValidDate(typeof __LAST_UPDATE_HOME__ !== "undefined" ? __LAST_UPDATE_HOME__ : null),
+    legal: pickValidDate(typeof __LAST_UPDATE_LEGAL__ !== "undefined" ? __LAST_UPDATE_LEGAL__ : null),
+};
 
 // Etiquetas y descripciones únicas de cada sección estática.
 const META = {
     es: {
         home: {
-            title: "RoWikiArlott — Wiki de Eleon y Animon en Roblox",
-            description: `Wikis y herramientas de Roblox: Eleonpedia con ${ELEON_COUNT} Eleon (stats, evoluciones, movimientos, tier list, equipos y tipos) y el Anidex de Animon con ${dex.length} fichas, crianza, raids y EVs.`,
-            h1: "RoWikiArlott: wikis de Eleon y Animon para Roblox",
+            title: "RoWikiArlott — Eleons Wiki y Animon Wiki (Roblox)",
+            description: `Eleons Wiki y guía de Animon en Roblox: ${ELEON_COUNT} Eleons con estadísticas, ataques, pasivas, evoluciones, tier list y constructor de equipos, más ${dex.length} Animon.`,
+            h1: "RoWikiArlott: Eleons Wiki y guías de Roblox",
         },
         animon: {
             dex: {
@@ -87,24 +107,24 @@ const META = {
         },
         eleon: {
             pedia: {
-                title: "Eleonpedia — Wiki de Eleon en Roblox: stats y movimientos",
-                description: `Explora la Eleonpedia de Eleon (Roblox): ${ELEON_COUNT} fichas con estadísticas base, tipos, evoluciones, movimientos por nivel, pasiva oculta y descripción.`,
-                h1: "Eleonpedia — Fichas de Eleon",
+                title: "Eleons Wiki (Eleonpedia) — Criaturas, stats y ataques",
+                description: `Eleons Wiki completa (Roblox): ${ELEON_COUNT} Eleons y criaturas con estadísticas base, tipos, evoluciones, ataques por nivel, pasiva oculta y rutas.`,
+                h1: "Eleons Wiki — Eleonpedia de criaturas y stats",
             },
             tierlist: {
-                title: "Tier List de Eleon — Mejores Eleon de Roblox",
-                description: `Tier list de Eleon (Roblox) de SS a D: los ${ELEON_COUNT} Eleon clasificados por estadísticas, pasiva, movimientos y tipos. Descubre los mejores y sus counters.`,
-                h1: "Tier List de Eleon",
+                title: "Tier List de Eleons — Mejores criaturas y estrategias",
+                description: `Tier list de Eleons (Roblox) de SS a D: los ${ELEON_COUNT} Eleons clasificados por estadísticas, pasiva, ataques y tipos. Descubre los mejores y sus counters.`,
+                h1: "Tier List de Eleons",
             },
             team: {
-                title: "Equipo de Eleon en Roblox — Cobertura de tipos",
-                description: "Arma tu equipo de 6 Eleon en Roblox: elige los mejores Eleon y sus movimientos y revisa la cobertura de tipos, puntos débiles y sugerencias para cambiar.",
-                h1: "Armar equipo de Eleon",
+                title: "Armar equipo de Eleons — Estrategias y cobertura de tipos",
+                description: "Arma tu equipo de 6 Eleons en Roblox: elige las mejores criaturas y ataques y revisa la cobertura de tipos, puntos débiles y estrategias.",
+                h1: "Armar equipo de Eleons",
             },
             types: {
-                title: "Tipos de Eleon — Tabla de fortalezas y debilidades",
-                description: `Tabla de tipos de Eleon (Roblox): consulta las ventajas y desventajas de los ${ELEON_TYPE_COUNT} tipos para preparar tu equipo y cubrir cada combate.`,
-                h1: "Tabla de tipos de Eleon",
+                title: "Tipos de Eleons — Tabla de fortalezas y debilidades",
+                description: `Tabla de tipos de Eleons (Roblox): consulta las ventajas y debilidades de los ${ELEON_TYPE_COUNT} tipos para preparar tu equipo y cubrir cada combate.`,
+                h1: "Tabla de tipos de Eleons",
             },
         },
         legal: {
@@ -132,9 +152,9 @@ const META = {
     },
     en: {
         home: {
-            title: "RoWikiArlott — Eleon & Animon Wiki for Roblox",
-            description: `Roblox wikis and tools: Eleonpedia with ${ELEON_COUNT} Eleon (stats, evolutions, moves, tier list, teams and types) plus the Animon Anidex with ${dex.length} entries, breeding, raids and EVs.`,
-            h1: "RoWikiArlott: Eleon and Animon wikis for Roblox",
+            title: "RoWikiArlott — Eleons Wiki & Animon Wiki (Roblox)",
+            description: `Eleons Wiki and Animon guide for Roblox: ${ELEON_COUNT} Eleons with stats, moves, passives, evolutions, tier list and team builder, plus ${dex.length} Animon entries.`,
+            h1: "RoWikiArlott: Eleons Wiki and Roblox guides",
         },
         animon: {
             dex: {
@@ -185,24 +205,24 @@ const META = {
         },
         eleon: {
             pedia: {
-                title: "Eleonpedia — Eleon Wiki on Roblox: stats and moves",
-                description: `Browse the Eleonpedia for Eleon on Roblox: ${ELEON_COUNT} entries with base stats, types, evolutions, moves by level, hidden passive ability and description.`,
-                h1: "Eleonpedia — Eleon entries",
+                title: "Eleons Wiki (Eleonpedia) — Creatures, stats and moves",
+                description: `Complete Eleons Wiki for Roblox: ${ELEON_COUNT} Eleons with base stats, types, evolutions, level-up moves, hidden passives and spawn routes.`,
+                h1: "Eleons Wiki — Eleonpedia of creatures and stats",
             },
             tierlist: {
-                title: "Eleon Tier List — Best Eleon ranked (Roblox)",
-                description: `Eleon tier list for Roblox from SS to D: all ${ELEON_COUNT} Eleon ranked by base stats, passive ability, moves and types. Find the best Eleon and their counters.`,
-                h1: "Eleon Tier List",
+                title: "Eleons Tier List — Best creatures & strategies (Roblox)",
+                description: `Eleons tier list for Roblox from SS to D: all ${ELEON_COUNT} Eleons ranked by base stats, passive ability, moves and types. Find the best Eleons and counters.`,
+                h1: "Eleons Tier List",
             },
             team: {
-                title: "Eleon Team Builder — Best team and type coverage",
-                description: "Build a team of 6 Eleon in Roblox: pick your Eleon and moves, then check type coverage, weak spots and swap suggestions for your team.",
-                h1: "Eleon Team Builder",
+                title: "Eleons Team Builder — Strategies and type coverage",
+                description: "Build a team of 6 Eleons in Roblox: pick your creatures and moves, then check type coverage, weak spots and swap strategies for your team.",
+                h1: "Eleons Team Builder",
             },
             types: {
-                title: "Eleon Type Chart — Strengths and weaknesses (Roblox)",
-                description: `Eleon type chart for Roblox: check the strengths and weaknesses of all ${ELEON_TYPE_COUNT} types to build a better team and cover every matchup.`,
-                h1: "Eleon Type Chart",
+                title: "Eleons Type Chart — Strengths and weaknesses (Roblox)",
+                description: `Eleons type chart for Roblox: check the strengths and weaknesses of all ${ELEON_TYPE_COUNT} types to build a better team and cover every matchup.`,
+                h1: "Eleons Type Chart",
             },
         },
         legal: {
@@ -276,11 +296,11 @@ const jsonLdFaq = (game, lang) => {
 const GAME_ABOUT = {
     es: {
         animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
-        eleon: { "@type": "VideoGame", name: "Eleon", gamePlatform: "Roblox" },
+        eleon: { "@type": "VideoGame", name: "Eleon", alternateName: "Eleons", gamePlatform: "Roblox" },
     },
     en: {
         animon: { "@type": "VideoGame", name: "Animon", gamePlatform: "Roblox" },
-        eleon: { "@type": "VideoGame", name: "Eleon", gamePlatform: "Roblox" },
+        eleon: { "@type": "VideoGame", name: "Eleon", alternateName: "Eleons", gamePlatform: "Roblox" },
     },
 };
 
@@ -381,18 +401,20 @@ function eleonDetailMeta(route) {
     const num = e.number ?? e.id;
     const baseTitle = `${name} (#${num})`;
     const suffixes = lang === "es"
-        ? [" — Stats, tipo y movimientos | Eleon", " — Stats y movimientos | Eleon", " — Stats y tipo | Eleon", " — Stats y tipo"]
-        : [" — Stats, type and moves | Eleon", " — Stats and moves | Eleon", " — Stats and type | Eleon", " — Stats and type"];
+        ? [" — Stats y ataques | Eleons Wiki", " — Stats y tipos | Eleons Wiki", " — Stats y tipos | Eleons", " — Stats y tipos"]
+        : [" — Stats & moves | Eleons Wiki", " — Stats & types | Eleons Wiki", " — Stats & types | Eleons", " — Stats & types"];
     const title = baseTitle + (suffixes.find((s) => baseTitle.length + s.length <= 60) ?? "");
     const description = clip(lang === "es"
-        ? `Ficha de ${name} (#${num}) en Eleonpedia: tipo ${typeText}, pasiva ${abilityName}, ${totalStats} de stats base y ${evoText}. Consulta sus movimientos, evolución y descripción.`
-        : `${name} (#${num}) in Eleonpedia: ${typeText} type, ${abilityName} passive, ${totalStats} base stats and ${evoText}. View moves, evolution and description.`);
+        ? `${name} (#${num}) en Eleons Wiki: tipo ${typeText}, pasiva ${abilityName}, ${totalStats} de estadísticas base y ${evoText}. Consulta sus ataques, evolución y ubicación.`
+        : `${name} (#${num}) in Eleons Wiki: ${typeText} type, ${abilityName} passive, ${totalStats} base stats and ${evoText}. View moves, evolution and spawn location.`);
     const h1 = `${name} (#${num})`;
     const path = pathForRoute(route, lang);
     const url = absUrl(path);
+    const imgAsset = ELEON_IMAGES[imgKey(e.name)];
+    const ogImage = imgAsset ? (imgAsset.startsWith("http") ? imgAsset : `${SITE_URL}${imgAsset.startsWith("/") ? "" : "/"}${imgAsset}`) : `${SITE_URL}/Arlott.png`;
     const items = [
         { name: lang === "es" ? "Inicio" : "Home", path: homePath(lang) },
-        { name: "Eleon", path: eleonPath(lang) },
+        { name: "Eleons Wiki", path: eleonPath(lang) },
         { name: "Eleonpedia", path: eleonPath(lang, "pedia") },
         { name, path },
     ];
@@ -405,11 +427,14 @@ function eleonDetailMeta(route) {
         canonical: url,
         alternates: alternatesFor(route),
         ogType: "article",
-        ogImage: `${SITE_URL}/Arlott.png`,
+        ogImage,
         jsonLd: {
             "@context": "https://schema.org",
             "@graph": [
-                jsonLdWebPage({ lang, url, name: title, description, about: GAME_ABOUT[lang].eleon }),
+                {
+                    ...jsonLdWebPage({ lang, url, name: title, description, about: GAME_ABOUT[lang].eleon }),
+                    ...(imgAsset ? { primaryImageOfPage: { "@type": "ImageObject", url: ogImage } } : {}),
+                },
                 jsonLdBreadcrumb(lang, items),
             ],
         },
@@ -481,19 +506,23 @@ export function buildMeta(route) {
 
     if (route.kind === "home") {
         graph.push({
+            "@type": "Organization",
+            "@id": `${SITE_URL}/#organization`,
+            name: SITE_NAME,
+            url: `${SITE_URL}/`,
+            logo: { "@type": "ImageObject", url: `${SITE_URL}/Arlott.png` },
+        });
+        graph.push({
             "@type": "WebSite",
             "@id": `${SITE_URL}/#website`,
             name: SITE_NAME,
+            alternateName: "Eleons Wiki",
             url: `${SITE_URL}/`,
             description: data.description,
             inLanguage: lang === "en" ? "en" : "es",
-            publisher: {
-                "@type": "Organization",
-                name: SITE_NAME,
-                url: `${SITE_URL}/`,
-                logo: { "@type": "ImageObject", url: `${SITE_URL}/Arlott.png` },
-            },
+            publisher: { "@id": `${SITE_URL}/#organization` },
         });
+        graph.push(jsonLdWebPage({ lang, url, name: data.title, description: data.description, about: GAME_ABOUT[lang].eleon }));
     } else {
         graph.push(jsonLdWebPage({ lang, url, name: data.title, description: data.description, about }));
         graph.push(jsonLdBreadcrumb(lang, items));
@@ -648,7 +677,9 @@ const escXml = (value) =>
 function lastmodFor(route) {
     if (route.kind === "animon" || route.kind === "animon-detail") return LAST_UPDATE.animon;
     if (route.kind === "eleon" || route.kind === "eleon-detail") return LAST_UPDATE.eleon;
-    return latest();
+    if (route.kind === "home") return latestDate(LAST_UPDATE.home, LAST_UPDATE.animon, LAST_UPDATE.eleon);
+    if (route.kind === "legal") return LAST_UPDATE.legal;
+    return null;
 }
 
 function sitemapPolicy(route) {
@@ -662,23 +693,29 @@ function sitemapPolicy(route) {
 }
 
 export function renderSitemapXml(routes = allCanonicalRoutes()) {
-    const urls = routes.map((route) => {
+    const seen = new Set();
+    const urls = [];
+    for (const route of routes) {
         const loc = absUrl(pathForRoute(route, route.lang));
+        if (seen.has(loc)) continue;
+        seen.add(loc);
         const es = absUrl(pathForRoute(route, "es"));
         const en = absUrl(pathForRoute(route, "en"));
+        const lastmod = lastmodFor(route);
         const { changefreq, priority } = sitemapPolicy(route);
-        return [
+        const lines = [
             "  <url>",
             `    <loc>${escXml(loc)}</loc>`,
-            `    <lastmod>${lastmodFor(route)}</lastmod>`,
+            ...(isValidIsoDate(lastmod) ? [`    <lastmod>${escXml(lastmod)}</lastmod>`] : []),
             `    <changefreq>${changefreq}</changefreq>`,
             `    <priority>${priority}</priority>`,
             `    <xhtml:link rel="alternate" hreflang="es" href="${escXml(es)}" />`,
             `    <xhtml:link rel="alternate" hreflang="en" href="${escXml(en)}" />`,
             `    <xhtml:link rel="alternate" hreflang="x-default" href="${escXml(es)}" />`,
             "  </url>",
-        ].join("\n");
-    });
+        ];
+        urls.push(lines.join("\n"));
+    }
     return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
 }
 

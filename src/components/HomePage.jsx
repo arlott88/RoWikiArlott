@@ -9,18 +9,18 @@ const ELEON_TYPES = new Set(eleons.flatMap((e) => e.types)).size;
 
 const COPY = {
     es: {
-        kicker: "Wikis y herramientas · Juegos de Roblox",
-        h1: "RoWikiArlott: wikis de Eleon y Animon para Roblox",
-        intro: "Datos verificados, calculadoras y guías para progresar más rápido en Eleon y Animon. Elige un juego o entra directo a la herramienta que necesitas.",
+        kicker: "Eleons Wiki y herramientas · Juegos de Roblox",
+        h1: "RoWikiArlott: Eleons Wiki y guías de Roblox",
+        intro: "Wiki de Eleons y Animon con datos verificados, estadísticas, ataques, habilidades, objetos de evolución y estrategias. Elige un juego o entra directo a la herramienta que necesitas.",
         stats: [
-            [eleons.length, "Eleon documentados"],
-            [ELEON_TYPES, "tipos de Eleon"],
+            [eleons.length, "Eleons documentados"],
+            [ELEON_TYPES, "tipos de Eleons"],
             [dex.length, "fichas de Animon"],
             [Object.keys(abilities).length, "habilidades"],
         ],
         eleon: {
-            name: "Eleon",
-            desc: "Eleonpedia completa con estadísticas base, tipos, evoluciones, movimientos, pasivas y naturaleza; tier list de SS a D, creador de equipos de 6 y tabla de tipos.",
+            name: "Eleons Wiki (Eleon)",
+            desc: "Eleonpedia completa con todas las criaturas y Eleons: estadísticas base, tipos, evoluciones por nivel u objeto, ataques, pasivas y naturaleza; tier list de SS a D, creador de equipos de 6 y tabla de tipos.",
             cta: "Abrir la Eleonpedia →",
             links: [
                 ["pedia", "Eleonpedia"],
@@ -47,18 +47,18 @@ const COPY = {
         },
     },
     en: {
-        kicker: "Wikis and tools · Roblox games",
-        h1: "RoWikiArlott: Eleon and Animon wikis for Roblox",
-        intro: "Verified data, calculators and guides to progress faster in Eleon and Animon. Pick a game or jump straight into the tool you need.",
+        kicker: "Eleons Wiki and tools · Roblox games",
+        h1: "RoWikiArlott: Eleons Wiki and Roblox guides",
+        intro: "Eleons Wiki and Animon guide with verified data, stats, moves, passives, evolution items and strategies. Pick a game or jump straight into the tool you need.",
         stats: [
-            [eleons.length, "Eleon documented"],
-            [ELEON_TYPES, "Eleon types"],
+            [eleons.length, "Eleons documented"],
+            [ELEON_TYPES, "Eleons types"],
             [dex.length, "Animon entries"],
             [Object.keys(abilities).length, "abilities"],
         ],
         eleon: {
-            name: "Eleon",
-            desc: "Full Eleonpedia with base stats, types, evolutions, moves, passives and natures; a tier list from SS to D, a 6-slot team builder and the type chart.",
+            name: "Eleons Wiki (Eleon)",
+            desc: "Full Eleonpedia with every creature and Eleon: base stats, types, level and item evolutions, moves, passives and natures; a tier list from SS to D, a 6-slot team builder and the type chart.",
             cta: "Open the Eleonpedia →",
             links: [
                 ["pedia", "Eleonpedia"],

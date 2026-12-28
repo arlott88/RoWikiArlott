@@ -34,12 +34,12 @@ export default function EleonApp({ route }) {
                     ))}
                 </nav>
             </header>
-            <main className="rh-main">
+            <div className="rh-main">
                 {view === "tierlist" && <TierList t={t} />}
                 {view === "team" && <TeamBuilder t={t} />}
                 {view === "types" && <Types t={t} />}
                 {view === "pedia" && (eleon ? <Detail t={t} id={eleon.id} /> : <EleonPedia t={t} />)}
-            </main>
+            </div>
         </div>
     );
 }

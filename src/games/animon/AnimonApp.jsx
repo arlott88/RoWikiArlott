@@ -42,7 +42,7 @@ export default function AnimonApp({ route }) {
                         ))}
                     </nav>
                 </header>
-                <main className="rh-main">
+                <div className="rh-main">
                     {view === "dex" && (animon ? <Detail t={t} id={animon.id} /> : <Anidex t={t} />)}
                     {view === "abilities" && <Abilities t={t} />}
                     {view === "types" && <Types t={t} />}
@@ -52,7 +52,7 @@ export default function AnimonApp({ route }) {
                     {view === "versus" && <Versus t={t} />}
                     {view === "EVs" && <EVs t={t} />}
                     {view === "tierlist" && <TierList t={t} />}
-                </main>
+                </div>
                 <Mascota key={`${view}-${animon ? animon.id : "list"}`} texto={mascot} />
             </div>
         </TCtx.Provider>

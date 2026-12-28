@@ -4,71 +4,71 @@ import { LanguageContext } from "../i18n.jsx";
 export const GUIDE_CONTENT = {
     eleon: {
         es: {
-            howTitle: "Cómo usar la guía de Eleon",
+            howTitle: "Cómo usar la Eleons Wiki",
             howText:
-                "Usa las pestañas superiores para recorrer la Eleonpedia, consultar la Tier List, armar tu equipo de 6 Eleon y revisar la tabla de tipos. Dentro de cada ficha encontrarás estadísticas base, evolución, movimientos, pasiva, naturaleza recomendada y dónde conseguirlo.",
-            mechTitle: "Mecánicas y consejos clave",
+                "Usa las pestañas superiores para recorrer la Eleonpedia, consultar la Tier List de Eleons, armar tu equipo de 6 criaturas y revisar la tabla de tipos. Dentro de cada ficha encontrarás estadísticas base, evolución por nivel u objeto, ataques, pasiva, naturaleza recomendada y dónde conseguirlo.",
+            mechTitle: "Mecánicas y estrategias clave",
             mechItems: [
-                "En la Eleonpedia puedes buscar por nombre y filtrar por tipo o rareza; ordena por cualquier estadística o por la suma total para detectar tus mejores opciones.",
-                "Cada ficha muestra el set de 4 movimientos recomendado según el nivel de tu Eleon, sus estadísticas, evoluciones, pasiva oculta y la ruta donde aparece.",
-                "La Tier List combina estadísticas base, pasiva, movimientos y cobertura de tipos para clasificar a todos los Eleon de SS a D.",
-                "En Armar equipo puedes elegir hasta 6 Eleon, cambiar sus movimientos y ver qué tipos cubre tu equipo y contra cuáles deberías protegerte.",
+                "En la Eleonpedia puedes buscar por nombre y filtrar por tipo o rareza; ordena por cualquier estadística o por la suma total para detectar tus mejores Eleons.",
+                "Cada ficha muestra el set de 4 ataques recomendado según el nivel de tu Eleon, sus estadísticas, evoluciones, pasiva oculta y la ruta donde aparece.",
+                "La Tier List combina estadísticas base, pasiva, ataques y cobertura de tipos para clasificar a todos los Eleons de SS a D.",
+                "En Armar equipo puedes elegir hasta 6 Eleons, cambiar sus ataques y ver qué tipos cubre tu equipo y qué estrategias conviene ajustar.",
             ],
-            faqTitle: "Preguntas frecuentes",
+            faqTitle: "Preguntas frecuentes sobre Eleons",
             faqs: [
                 {
-                    q: "¿Qué es Eleon y de qué trata la Eleonpedia?",
-                    a: "Eleon es un juego de Roblox con criaturas coleccionables. La Eleonpedia reúne todas las fichas con estadísticas base, tipos, evoluciones, movimientos por nivel, pasivas y descripción de cada Eleon.",
+                    q: "¿Qué es Eleons y qué incluye la Eleons Wiki (Eleonpedia)?",
+                    a: "Eleons (Eleon) es un juego de Roblox con criaturas coleccionables. La Eleonpedia reúne todas las fichas con estadísticas base, tipos, evoluciones, ataques por nivel, pasivas y descripción de cada Eleon.",
                 },
                 {
                     q: "¿Cómo evoluciona cada Eleon?",
-                    a: "Cada ficha muestra su cadena de evolución y el requisito exacto: el nivel necesario o la piedra especial que debe usarse, como la Piedra Primordial o las piedras elementales.",
+                    a: "Cada ficha muestra su cadena de evolución y el requisito exacto: el nivel necesario o el objeto especial que debe usarse, como la Piedra Primordial o las piedras elementales.",
                 },
                 {
-                    q: "¿Cómo se calcula la Tier List de Eleon?",
-                    a: "La clasificación es una guía no oficial que pondera un 50% las estadísticas (con más peso en velocidad y ataque principal), un 20% la pasiva, un 20% los movimientos y un 10% los tipos.",
+                    q: "¿Cómo se calcula la Tier List de Eleons?",
+                    a: "La clasificación es una guía no oficial que pondera un 50% las estadísticas (con más peso en velocidad y ataque principal), un 20% la pasiva, un 20% los ataques y un 10% los tipos.",
                 },
                 {
-                    q: "¿Cómo armo el mejor equipo de Eleon?",
-                    a: "En la pestaña Equipo elige hasta 6 Eleon y sus movimientos. La herramienta revisa la cobertura de tipos, los tipos sin ventaja, los puntos débiles y te sugiere cambios para completar el equipo.",
+                    q: "¿Cómo armo el mejor equipo de Eleons?",
+                    a: "En la pestaña Equipo elige hasta 6 Eleons y sus ataques. La herramienta revisa la cobertura de tipos, los tipos sin ventaja, los puntos débiles y te sugiere cambios para mejorar tu estrategia.",
                 },
                 {
-                    q: "¿Los datos de Eleon son oficiales?",
+                    q: "¿Los datos de Eleons Wiki son oficiales?",
                     a: "RoWikiArlott es una wiki independiente creada por fans. Los datos se recopilan del juego y pueden cambiar con las actualizaciones.",
                 },
             ],
         },
         en: {
-            howTitle: "How to use the Eleon guide",
+            howTitle: "How to use the Eleons Wiki",
             howText:
-                "Use the top tabs to browse the Eleonpedia, check the Tier List, build your team of 6 Eleon and review the type chart. Each detail page shows base stats, evolution, moves, passive ability, recommended nature and where to find it.",
-            mechTitle: "Key mechanics and tips",
+                "Use the top tabs to browse the Eleonpedia, check the Eleons Tier List, build your team of 6 creatures and review the type chart. Each detail page shows base stats, level or item evolution, moves, passive ability, recommended nature and where to find it.",
+            mechTitle: "Key mechanics and strategies",
             mechItems: [
-                "In the Eleonpedia you can search by name and filter by type or rarity; sort by any stat or total to spot your best picks.",
+                "In the Eleonpedia you can search by name and filter by type or rarity; sort by any stat or total to spot your best Eleons.",
                 "Every entry shows a recommended 4-move set for your Eleon's level, along with stats, evolutions, hidden passive and the route where it appears.",
                 "The Tier List combines base stats, passive, moves and type coverage to rank every Eleon from SS to D.",
-                "In the Team Builder you can pick up to 6 Eleon, change their moves and see which types your team covers and which ones you should watch out for.",
+                "In the Team Builder you can pick up to 6 Eleons, change their moves and see which types your team covers and which strategies to adjust.",
             ],
-            faqTitle: "Frequently asked questions",
+            faqTitle: "Eleons Wiki frequently asked questions",
             faqs: [
                 {
-                    q: "What is Eleon and what does the Eleonpedia include?",
-                    a: "Eleon is a Roblox game with collectible creatures. The Eleonpedia gathers every entry with base stats, types, evolutions, moves by level, passives and a short description.",
+                    q: "What is Eleons and what does the Eleons Wiki (Eleonpedia) include?",
+                    a: "Eleons (Eleon) is a Roblox game with collectible creatures. The Eleonpedia gathers every entry with base stats, types, evolutions, moves by level, passives and a short description.",
                 },
                 {
                     q: "How does each Eleon evolve?",
-                    a: "Each entry shows its evolution chain and exact requirement: the level needed or the special stone to use, such as the Primordial Stone or elemental stones.",
+                    a: "Each entry shows its evolution chain and exact requirement: the level needed or the special item to use, such as the Primordial Stone or elemental stones.",
                 },
                 {
-                    q: "How is the Eleon Tier List calculated?",
+                    q: "How is the Eleons Tier List calculated?",
                     a: "It is an unofficial guide weighted 50% stats (speed and main attack matter more), 20% passive, 20% moves and 10% types.",
                 },
                 {
-                    q: "How do I build the best Eleon team?",
-                    a: "In the Team Builder, pick up to 6 Eleon and their moves. The tool checks type coverage, missing advantages, weak spots and suggests swaps to complete your team.",
+                    q: "How do I build the best Eleons team?",
+                    a: "In the Team Builder, pick up to 6 Eleons and their moves. The tool checks type coverage, missing advantages, weak spots and suggests swaps to improve your strategy.",
                 },
                 {
-                    q: "Is the Eleon data official?",
+                    q: "Is the Eleons Wiki data official?",
                     a: "RoWikiArlott is an independent fan-made wiki. Data is collected from the game and may change after updates.",
                 },
             ],

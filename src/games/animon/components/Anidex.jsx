@@ -204,7 +204,7 @@ export function Detail({ t, id }) {
                         })}
                     </div>
                     <div className="rh-col">
-                        <p><b>{t("ability")}:</b> {ability ? t("ability." + a.ability, ability.name) : a.ability} {ability && <Tag id={ability.tier} label={t("tier_" + ability.tier)} />}<br /><span className="rh-meta">{ability && t("abilityDesc." + a.ability, ability.description)}</span></p>
+                        <p><b>{t("ability")}:</b> <Link to={animonPath(lang, "abilities")} style={{ color: "inherit", textDecoration: "none" }}>{ability ? t("ability." + a.ability, ability.name) : a.ability}</Link> {ability && <Tag id={ability.tier} label={t("tier_" + ability.tier)} />}<br /><span className="rh-meta">{ability && t("abilityDesc." + a.ability, ability.description)}</span></p>
                         <p>{t("catchRate")}: <b>{a.catchRate}</b><br />{t("baseExp")}: <b>{a.baseExp}</b></p>
                         {(ways.length > 0 || a.starter) && (
                             <>

@@ -24,5 +24,7 @@ export default defineConfig({
   define: {
     __LAST_UPDATE_ANIMON__: JSON.stringify(lastCommitDate("src/games/animon")),
     __LAST_UPDATE_ELEON__: JSON.stringify(lastCommitDate("src/games/eleon")),
+    __LAST_UPDATE_HOME__: JSON.stringify(lastCommitDate("src/components/HomePage.jsx")),
+    __LAST_UPDATE_LEGAL__: JSON.stringify(lastCommitDate("src/components/LegalPage.jsx")),
   },
 });

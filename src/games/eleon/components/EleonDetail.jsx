@@ -117,14 +117,14 @@ export function Detail({ t, id }) {
                         <h2><small>#{e.number}</small> {e.name}</h2>
                         <span className="el-d-types">{e.types.map((x) => <Tag key={x} id={x} />)}</span>
                         <dl className="el-info">
-                            <div><dt>{t("tier")}</dt><dd style={{ color: TIER_COLOR[TIER_OF[e.id]] }}>{TIER_OF[e.id]}</dd></div>
+                            <div><dt>{t("tier")}</dt><dd><Link to={eleonPath(lang, "tierlist")} style={{ color: TIER_COLOR[TIER_OF[e.id]], textDecoration: "none" }}>{TIER_OF[e.id]}</Link></dd></div>
                             <div><dt>{t("focus")}</dt><dd>{t(`focus_${focus}`)}</dd></div>
                         </dl>
                     </header>
 
                     <div className="el-d-grid">
                         <div className="el-d-who">
-                            <EleonImage name={e.name} size={150} />
+                            <EleonImage name={e.name} size={150} eager />
                             <p className="el-desc">{t(`desc.${e.id}`, e.description)}</p>
                             {e.formOf && byId[e.formOf] && <div className="rh-row">{t("formOf")} {link(byId[e.formOf])}</div>}
                         </div>
